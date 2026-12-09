@@ -6,3 +6,5 @@ out/
 .source/
 next-env.d.ts
 *.tsbuildinfo
+content/docs/
+public/docs-assets/

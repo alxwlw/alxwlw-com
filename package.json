@@ -10,7 +10,8 @@
 		"format": "oxfmt .",
 		"format:check": "oxfmt --check .",
 		"typecheck": "next typegen && fumadocs-mdx && tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run",
+		"docs:fetch": "bun scripts/fetch-docs.mts"
 	},
 	"dependencies": {
 		"@fontsource-variable/inter": "^5.2.8",
