@@ -80,6 +80,28 @@ it('writes the docs of every product from local directories and exits 0', () => 
 	});
 });
 
+it('prints the first seven characters of the commit of a local clone', () => {
+	const { env, dirs } = sources();
+	const git = (...args: string[]) =>
+		spawnSync(
+			'git',
+			['-C', dirs.stack!, '-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args],
+			{
+				encoding: 'utf8',
+			},
+		).stdout.trim();
+	git('init', '-q');
+	git('add', '.');
+	git('commit', '-q', '-m', 'docs');
+	const commit = git('rev-parse', 'HEAD');
+	expect(commit).toMatch(/^[0-9a-f]{40}$/);
+	const result = run(cwd, env);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain(
+		`docs ok: stack pages=6 images=0 ref=${commit.slice(0, 7)} local\n`,
+	);
+});
+
 it('exits 1 and names the product, the file, the line and the cause of a broken link', () => {
 	const { env, dirs } = sources();
 	writeFileSync(join(dirs.stack!, 'README.md'), '# stack\n\n[x](./nope.md)\n');

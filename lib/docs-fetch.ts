@@ -128,7 +128,8 @@ export function writeProductDocs(
 	const pages = new Map(refs.map((entry) => [entry.file, entry.url]));
 	const kindAt = (path: string): 'file' | 'dir' | undefined => {
 		const stat = lstatSync(join(source.dir, path), { throwIfNoEntry: false });
-		if (stat === undefined || stat.isSymbolicLink()) return undefined;
+		// lstat does not follow a link: a symbolic link is neither a file nor a directory here.
+		if (stat === undefined) return undefined;
 		return stat.isDirectory() ? 'dir' : stat.isFile() ? 'file' : undefined;
 	};
 

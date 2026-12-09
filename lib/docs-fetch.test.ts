@@ -103,7 +103,11 @@ it('takes the commit of a local clone', () => {
 
 it('falls back to the branch when git cannot name the commit of a local clone', () => {
 	const dir = repo({ ...FILES, '.git/HEAD': 'ref: refs/heads/main\n' });
-	const git = vi.fn(() => ({ code: 128, stdout: '', stderr: 'fatal: not a git repository' }));
+	const git = vi.fn(() => ({
+		code: 128,
+		stdout: 'not-a-commit\n',
+		stderr: 'fatal: not a git repository',
+	}));
 	expect(openSource(ACME, { DOCS_SOURCE_ACME: dir }, git).ref).toBe('main');
 });
 
@@ -219,6 +223,16 @@ it('writes frontmatter with the title only, an empty line and the body', () => {
 	});
 	expect(text.split('\n---\n\n')[1]).toBe('Text.\n');
 	expect(text.startsWith('---\n')).toBe(true);
+});
+
+it('keeps a long title on one line of the frontmatter', () => {
+	const target = out();
+	const title = 'A title of many words '.repeat(8).trim();
+	const dir = repo({ ...FILES, 'GUIDE.md': `# ${title}\n\nText.\n` });
+	writeProductDocs(ACME, { dir, ref: 'main' }, target);
+	expect(readFileSync(join(target.contentDir, 'acme/guide.md'), 'utf8')).toContain(
+		`title: ${title}\n`,
+	);
 });
 
 it('writes a product without sections as a flat menu', () => {
