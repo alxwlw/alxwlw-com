@@ -12,8 +12,8 @@ async function docsOptions() {
 }
 
 it('compiles the images of the docs as paths under public/, never as imports', async () => {
-	const { remarkPlugins = [] } = await docsOptions();
-	const image = remarkPlugins.filter(
+	const { remarkPlugins } = await docsOptions();
+	const image = (remarkPlugins ?? []).filter(
 		(plugin) => Array.isArray(plugin) && plugin[0] === remarkImage,
 	);
 	expect(image).toHaveLength(1);
