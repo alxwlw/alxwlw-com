@@ -37,3 +37,15 @@ export function labelTree(tree: PageTree.Root, labels: ReadonlyMap<string, strin
 		...(tree.fallback ? { fallback: labelTree(tree.fallback, labels) } : {}),
 	};
 }
+
+/** The product whose docs map has a page at this address, and the source file of that page; `undefined` when no map has it. */
+export function docsOrigin<P extends Pick<Product, 'slug' | 'docs'>>(
+	products: readonly P[],
+	url: string,
+): { product: P; file: string } | undefined {
+	for (const product of products) {
+		const page = docsPages(product).find((candidate) => candidate.url === url);
+		if (page) return { product, file: page.file };
+	}
+	return undefined;
+}

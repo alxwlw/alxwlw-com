@@ -5,8 +5,7 @@ import type { TOCItemType } from 'fumadocs-core/toc';
 import type { MDXComponents } from 'mdx/types';
 import { createElement, type ReactNode } from 'react';
 
-import { docsPages } from './docs-map';
-import { docsLabels, labelTree } from './docs-tree';
+import { docsLabels, docsOrigin, labelTree } from './docs-tree';
 import { type Product, PRODUCTS } from './products';
 
 /** The `/docs` section: the pages of `content/docs`. The only module that loads the built collection. */
@@ -27,19 +26,16 @@ export function docsTree(): PageTree.Root {
 	return labelTree(docsSource.getPageTree(), docsLabels(PRODUCTS));
 }
 
-/** The page at these segments; `undefined` for no such page, no product of it or no entry of it in the map. */
+/** The page at these segments; `undefined` for no such page or no entry of it in a map. */
 export function docsPage(slugs: readonly string[]): DocsPageView | undefined {
 	const page = docsSource.getPage([...slugs]);
-	const product = PRODUCTS.find((candidate) => candidate.slug === slugs[0]);
-	if (!page || !product) return undefined;
-	const entry = docsPages(product).find((candidate) => candidate.url === page.url);
-	if (!entry) return undefined;
+	const origin = page && docsOrigin(PRODUCTS, page.url);
+	if (!page || !origin) return undefined;
 	const Body = page.data.body;
 	return {
 		title: page.data.title,
 		toc: page.data.toc,
-		product,
-		file: entry.file,
+		...origin,
 		body: (components) => createElement(Body, { components }),
 	};
 }

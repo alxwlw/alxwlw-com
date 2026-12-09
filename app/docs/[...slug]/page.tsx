@@ -1,10 +1,9 @@
 import { DocsBody, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
-import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { DocsEdit } from '@/components/docs-edit';
-import { DocsLink } from '@/components/docs-link';
+import { docsComponents } from '@/components/docs-mdx';
 import { docsPage, docsParams } from '@/lib/docs-collection';
 
 export const dynamicParams = false;
@@ -27,7 +26,7 @@ export default async function Page({ params }: { params: Params }) {
 	return (
 		<DocsPage toc={page.toc}>
 			<DocsTitle>{page.title}</DocsTitle>
-			<DocsBody>{page.body({ ...defaultMdxComponents, a: DocsLink })}</DocsBody>
+			<DocsBody>{page.body(docsComponents)}</DocsBody>
 			<DocsEdit product={page.product} file={page.file} />
 		</DocsPage>
 	);

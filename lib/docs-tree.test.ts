@@ -1,8 +1,8 @@
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { describe, expect, it } from 'vitest';
 
-import { docsLabels, labelTree } from './docs-tree';
-import { PRODUCTS } from './products';
+import { docsLabels, docsOrigin, labelTree } from './docs-tree';
+import { type Product, PRODUCTS } from './products';
 
 const TREE: PageTree.Root = {
 	name: 'Docs',
@@ -55,5 +55,37 @@ describe('docsLabels', () => {
 		expect(labels.get('/docs/stack')).toBe('Overview');
 		expect(labels.get('/docs/plane-bridge/packages/plane-kit')).toBe('plane-kit');
 		expect(labels.has('/docs/stack/release')).toBe(false);
+	});
+});
+
+describe('docsOrigin', () => {
+	const products: Pick<Product, 'slug' | 'docs'>[] = [
+		{ slug: 'acme', docs: { pages: [{ file: 'README.md', slug: '' }] } },
+		{
+			slug: 'gadget',
+			docs: {
+				pages: [
+					{ file: 'README.md', slug: '' },
+					{ file: 'docs/setup.md', slug: 'setup' },
+				],
+				sections: [
+					{ slug: 'packages', title: 'Packages', pages: [{ file: 'kit/NOTES.md', slug: 'kit' }] },
+				],
+			},
+		},
+	];
+
+	it('gives the product that maps the address and the source file of the page', () => {
+		expect(docsOrigin(products, '/docs/gadget/setup')).toEqual({
+			product: products[1],
+			file: 'docs/setup.md',
+		});
+		expect(docsOrigin(products, '/docs/gadget/packages/kit')?.file).toBe('kit/NOTES.md');
+		expect(docsOrigin(products, '/docs/acme')?.product).toBe(products[0]);
+	});
+
+	it('gives nothing for a page its product does not map and for an address of no product', () => {
+		expect(docsOrigin(products, '/docs/acme/setup')).toBeUndefined();
+		expect(docsOrigin(products, '/docs/other')).toBeUndefined();
 	});
 });
