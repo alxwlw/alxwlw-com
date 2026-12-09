@@ -15,6 +15,7 @@ export type ProductVisual =
 export interface ProductPart {
 	name: string;
 	summary: string;
+	/** The docs page of the part on the site. */
 	href: string;
 }
 
@@ -77,11 +78,12 @@ const WF_SYNC_INSTALL = [
 	command('docker compose up -d'),
 ] as const;
 
+/** A part of plane-bridge: its `href` is the docs page of the part on this site. */
 function bridgePart(name: string, summary: string): ProductPart {
 	return {
 		name,
 		summary,
-		href: `https://github.com/alxwlw/plane-bridge/tree/main/apps/${name}#readme`,
+		href: `/docs/plane-bridge/integrations/${name}`,
 	};
 }
 

@@ -179,9 +179,12 @@ describe('product page', () => {
 	it('links a part to its docs in the same tab, with no referrer opt-out', () => {
 		const html = page(bridge);
 		const parts = html.slice(html.indexOf('data-section="parts"'));
-		for (const part of bridge.parts!.items) {
-			expect(parts).toMatch(new RegExp(`<a [^>]*href="${part.href}"[^>]*>${part.name}</a>`));
-		}
+		const names = ['plane-hooks', 'plane-discord', 'plane-miro', 'plane-graph', 'plane-mcp'];
+		const links = [...parts.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)];
+		expect(links.map((m) => [m[1], m[2]])).toEqual(
+			names.map((n) => [`/docs/plane-bridge/integrations/${n}`, n]),
+		);
+		expect(bridge.parts!.items.map((part) => part.name)).toEqual(names);
 		expect(parts).not.toContain('noreferrer');
 		expect(parts).not.toContain('target=');
 		expect(count(parts, '<span class="site-more">docs →</span>')).toBe(5);
