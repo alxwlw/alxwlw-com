@@ -47,7 +47,7 @@ What the transform does to each file of the map:
 
 - The first level-1 heading becomes the title of the page and leaves the body.
 - A link to a file of the map becomes the page of that file. A link to another file of the repository becomes a link to it on GitHub at the commit; so does a link to a folder, unless the folder has a `README.md` in the map. Links with a scheme (`https:`, `mailto:`) and `#fragments` stay as they are.
-- An image of the repository is copied to `public/docs-assets/<slug>/…` and linked from there. Only `png`, `jpg`, `jpeg`, `gif`, `webp` and `avif` files are images (SVG is not); the build never imports an image as a module.
+- An image of the repository is copied to `public/docs-assets/<slug>/…` and linked from there. Only `png`, `jpg`, `jpeg`, `gif`, `webp` and `avif` files are images (SVG is not), and an image path carries no `?` and no `#`; the build never imports an image as a module.
 - Badges (images from `img.shields.io` or ending in `/badge.svg`), a link that holds only badges, and HTML comments are dropped.
 
 What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detail>`, where `<where>` is `<file>:<line>` for `broken-link`, `outside-repo`, `missing-image`, `unsupported-image`, `unsupported-html` and `unsupported-reference`, the file for `missing-title` and `missing-file`, `owner/name` for `fetch-failed`, and the variable name for `source-missing`:
@@ -55,7 +55,7 @@ What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detai
 - `broken-link`: a link to a path that is not in the repository, or an empty link.
 - `outside-repo`: a link that leaves the repository with `..`.
 - `missing-image`: an image that is not a file of the repository.
-- `unsupported-image`: an image whose extension is not one of the six above, whether the file exists or not.
+- `unsupported-image`: an image whose path carries a `?` or a `#`, or whose file name is not a name with one of the six extensions above, whether the file exists or not.
 - `unsupported-html`: raw HTML, except a comment.
 - `unsupported-reference`: an image written as a reference (`![alt][ref]`).
 - `missing-title`: no level-1 heading.

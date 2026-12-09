@@ -34,6 +34,25 @@ const TREE: Record<string, 'file' | 'dir'> = {
 	'diagram.svg': 'file',
 	noext: 'file',
 };
+// Image targets that must never reach the assets, and ones that must; the source holds a file of each name.
+const IMAGE_REFUSED = [
+	'shot.png?x.svg',
+	'shot.png?x.htm',
+	'shot.png?x.mjs',
+	'probe.png?a#b.mjs',
+	'shot.png#gh-dark-mode-only',
+	'probe.mjs#x.png',
+	'probe.mjs?x.png',
+	'probe.mjs/.png',
+	'.png',
+	'png',
+	'a.png.mjs',
+	'probe.png.',
+	'dir.png/probe.mjs',
+	'probe.svg',
+];
+const IMAGE_ACCEPTED = ['A.PNG', 'a.PnG', 'dir.v2/shot.png', 'a.mjs.png'];
+for (const name of [...IMAGE_REFUSED, ...IMAGE_ACCEPTED]) TREE[name] = 'file';
 function run(markdown: string, file = 'README.md') {
 	return transformDoc(markdown, {
 		product: 'acme',
@@ -284,13 +303,34 @@ describe('docs transform', () => {
 		},
 	);
 
-	it('compares the extension of an image without regard to case and ignores a fragment and a query', () => {
+	it('compares the extension of an image without regard to case', () => {
 		expect(run('# T\n\n![x](docs/images/shot.PNG)\n').assets).toEqual([
 			{ from: 'docs/images/shot.PNG', url: '/docs-assets/acme/docs/images/shot.PNG' },
 		]);
-		expect(run('# T\n\n![x](docs/images/shot.png#a)\n').assets).toHaveLength(1);
-		expect(() => run('# T\n\n![x](tool.mjs#a.png)\n')).toThrow('unsupported-image');
-		expect(() => run('# T\n\n![x](tool.mjs?a=.png)\n')).toThrow('unsupported-image');
+	});
+
+	it.each(IMAGE_REFUSED)(
+		'refuses the image target %s although a file of that name exists',
+		(target) => {
+			expect(TREE[target]).toBe('file');
+			expect(() => run(`# T\n\n![x](<${target}>)\n`)).toThrow(
+				`README.md:3: unsupported-image: ${target}`,
+			);
+		},
+	);
+
+	it('refuses an image whose percent-escaped path holds a query', () => {
+		TREE['shot.png?x.png'] = 'file';
+		expect(() => run('# T\n\n![x](shot.png%3Fx.png)\n')).toThrow(
+			'README.md:3: unsupported-image: shot.png%3Fx.png',
+		);
+	});
+
+	it.each(IMAGE_ACCEPTED)('accepts the image target %s under its own name', (target) => {
+		expect(run(`# T\n\n![x](${target})\n`).assets).toEqual([
+			{ from: target, url: `/docs-assets/acme/${target}` },
+		]);
+		expect(run(`# T\n\n![x](${target})\n`).body).toContain(`](/docs-assets/acme/${target})`);
 	});
 
 	it.each(['tool.mjs', 'page.md', 'x.htm', 'diagram.svg', 'noext'])(

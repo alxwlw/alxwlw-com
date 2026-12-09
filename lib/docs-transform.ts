@@ -65,16 +65,11 @@ export function assetUrl(product: string, repoPath: string): string {
 const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 const COMMENT = /<!--[\s\S]*?-->/g;
 const HTML_DETAIL = 40;
-/** The only files that become docs assets: raster images a browser shows as they are. */
-const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif']);
 
-/** The extension of a relative target, without `#fragment` and `?query`, lower-cased; '' for none. */
-function imageExtension(url: string): string {
-	const path = url.split(/[#?]/, 1)[0] ?? '';
-	const name = path.slice(path.lastIndexOf('/') + 1);
-	const dot = name.lastIndexOf('.');
-	return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
-}
+/** The only files that become docs assets are raster images: `<non-empty stem>.<extension>` with an allowed extension, and no `?` or `#` anywhere in the path. */
+const IMAGE_NAME = /^[^/]+\.(png|jpg|jpeg|gif|webp|avif)$/i;
+const isImagePath = (path: string) =>
+	!/[?#]/.test(path) && IMAGE_NAME.test(path.slice(path.lastIndexOf('/') + 1));
 
 /** An html node that is comments and whitespace alone: one comment, or several set apart by blanks or breaks. */
 const isCommentsOnly = (html: string) =>
@@ -197,13 +192,16 @@ export function transformDoc(markdown: string, context: DocContext): DocResult {
 	const assets = new Map<string, DocAsset>();
 	const rewriteImage = (node: Image) => {
 		if (isAbsolute(node.url) || node.url.startsWith('#')) return;
-		// Before the file is looked up: what is not a raster image is never copied, whether it exists or not.
-		if (!IMAGE_EXTENSIONS.has(imageExtension(node.url))) fail('unsupported-image', node, node.url);
-		const { path, anchor } = resolve(node, node.url);
+		// The target is read once: the path that is checked here is the path that is looked up, copied and
+		// linked, so what is not a raster image is never copied, whether it exists or not. A `?` or `#` is
+		// no part of a path of ours, written or percent-escaped.
+		if (!isImagePath(node.url)) fail('unsupported-image', node, node.url);
+		const { path } = resolve(node, node.url);
+		if (!isImagePath(path)) fail('unsupported-image', node, node.url);
 		if (entryKind(path) !== 'file') fail('missing-image', node, node.url);
 		const url = assetUrl(product, path);
 		if (!assets.has(path)) assets.set(path, { from: path, url });
-		node.url = url + anchor;
+		node.url = url;
 	};
 
 	visit(tree, (node) => {

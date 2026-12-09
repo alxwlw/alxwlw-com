@@ -183,6 +183,24 @@ it('exits 1 for an image that is a script and leaves no file of it under the ass
 	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
 });
 
+it('exits 1 for an image path with a query that names a real file, and copies nothing', () => {
+	const { env, dirs } = sources();
+	const dir = dirs['plane-bridge']!;
+	writeFileSync(join(dir, 'shot.png'), 'png-bytes');
+	writeFileSync(join(dir, 'shot.png?x.svg'), '<svg onload="1"></svg>');
+	writeFileSync(
+		join(dir, 'README.md'),
+		'# plane-bridge\n\n![a](shot.png)\n\n![b](<shot.png?x.svg>)\n',
+	);
+	const result = run(cwd, env);
+	expect(result.code).toBe(1);
+	expect(result.stderr).toContain(
+		'docs error: plane-bridge: README.md:5: unsupported-image: shot.png?x.svg',
+	);
+	expect(existsSync(join(cwd, 'public/docs-assets'))).toBe(false);
+	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
+});
+
 /** A `git` that clones a fixed directory (or, with `cloneStderr`, fails to with exit 128) and names a fixed commit; and a TMPDIR to look into afterwards. */
 function fakeGit(fixture: Record<string, string>, cloneStderr?: string) {
 	const bin = mkdtempSync(join(tmpdir(), 'fetch-docs-bin-'));
