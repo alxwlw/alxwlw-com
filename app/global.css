@@ -601,3 +601,12 @@ a.site-more:hover {
 .docs-edit a {
 	color: var(--site-accent);
 }
+
+/* Docs layout: the menus and the headings are mono, as on the rest of the site. */
+#nd-sidebar,
+#nd-sidebar-mobile,
+#nd-subnav,
+#nd-toc,
+#nd-page :is(h1, h2, h3, h4) {
+	font-family: var(--font-mono);
+}

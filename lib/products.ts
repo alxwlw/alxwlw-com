@@ -1,4 +1,5 @@
 import type { TerminalLine } from '../components/terminal-block';
+import { docsRoot } from './docs-map';
 
 export type ProductVisual =
 	| {
@@ -252,7 +253,7 @@ export function repoUrl(product: Product): string {
 	return `https://github.com/${product.repo}`;
 }
 
-/** The "get started" target of a product: its README for now. */
+/** The "get started" target of a product: the first page of its docs. */
 export function getStartedHref(product: Product): string {
-	return `${repoUrl(product)}#readme`;
+	return docsRoot(product);
 }

@@ -122,21 +122,22 @@ describe('Footer', () => {
 });
 
 describe('baseOptions', () => {
-	it('carries the brand, then the projects, blog, about and github links in that order', () => {
+	it('carries the brand, then the projects, docs, blog, about and github links in that order', () => {
 		const options = baseOptions();
 		const title = renderToStaticMarkup(options.nav?.title as never);
 		expect(title).toContain('<span class="site-brand-path">~/</span>alxwlw');
 
-		expect(options.links).toHaveLength(4);
+		expect(options.links).toHaveLength(5);
 		// A secondary item joins the right-hand group of the header, where the mock-up keeps the whole link set.
 		expect(options.links?.[0]).toMatchObject({
 			text: 'projects',
 			url: '/projects',
 			secondary: true,
 		});
-		expect(options.links?.[1]).toMatchObject({ text: 'blog', url: '/blog', secondary: true });
-		expect(options.links?.[2]).toMatchObject({ text: 'about', url: '/about', secondary: true });
-		const item = options.links?.[3];
+		expect(options.links?.[1]).toMatchObject({ text: 'docs', url: '/docs', secondary: true });
+		expect(options.links?.[2]).toMatchObject({ text: 'blog', url: '/blog', secondary: true });
+		expect(options.links?.[3]).toMatchObject({ text: 'about', url: '/about', secondary: true });
+		const item = options.links?.[4];
 		expect(item).toMatchObject({ type: 'custom', secondary: true });
 		const html = renderToStaticMarkup(item && 'children' in item ? item.children : null);
 		expect(html).toContain(`href="${SITE.github}"`);

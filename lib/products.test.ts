@@ -20,10 +20,18 @@ describe('PRODUCTS', () => {
 		expect(getProduct('ghost')).toBeUndefined();
 	});
 
-	it('links a product to its repository and, for now, to its README', () => {
+	it('links a product to its repository', () => {
 		const stack = getProduct('stack')!;
 		expect(repoUrl(stack)).toBe('https://github.com/alxwlw/stack');
-		expect(getStartedHref(stack)).toBe('https://github.com/alxwlw/stack#readme');
+	});
+
+	it('sends "get started" to the docs of the product', () => {
+		expect(PRODUCTS.map(getStartedHref)).toEqual([
+			'/docs/cc-switch-web',
+			'/docs/stack',
+			'/docs/wf-sync',
+			'/docs/plane-bridge',
+		]);
 	});
 
 	it.each(PRODUCTS)('$slug has a picture that exists and says what it shows', (product) => {

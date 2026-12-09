@@ -19,7 +19,7 @@ export function ProductPage({ product }: { product: Product }) {
 					<h1>{product.name}</h1>
 					<p className="site-sub">{product.lede}</p>
 					<div className="site-cta">
-						<ButtonLink href={getStartedHref(product)} variant="primary" external>
+						<ButtonLink href={getStartedHref(product)} variant="primary">
 							get started
 						</ButtonLink>
 						<ButtonLink href={repoUrl(product)} variant="ghost" external>
