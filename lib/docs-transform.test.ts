@@ -174,7 +174,7 @@ describe('docs transform', () => {
 	it('rewrites a link definition and refuses an image reference', () => {
 		expect(body('[g][guide]\n\n[guide]: ./GUIDE.md')).toContain('[guide]: /docs/acme/guide');
 		expect(() => body('![s][shot]\n\n[shot]: docs/images/shot.png')).toThrow(
-			'README.md:3: unsupported-reference',
+			'README.md:3: unsupported-reference: ![s][shot]',
 		);
 	});
 
