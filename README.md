@@ -25,7 +25,7 @@ pnpm build
 
 ## Add a product
 
-A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name`, `repo` (`owner/name` on GitHub), `branch`, `tagline` (the line on the card), `lede` (the lead paragraph of the product page), `tags`, `visual` (a screenshot or a terminal block) and `install` (the lines of the install block). Optional: `note` (added after the tags), `parts` (cards for the parts of a product) and `legal` (a line under the install block). The catalogue, the home page and the page `/projects/<slug>` are built from the list, and the export check expects that page.
+A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name`, `repo` (`owner/name` on GitHub), `branch`, `tagline` (the line on the card), `lede` (the lead paragraph of the product page), `tags`, `visual` (a screenshot or a terminal block), `install` (the lines of the install block) and `docs` (which files of the product repository become which pages `/docs/<slug>/…`, in the order of the list: `pages` is the list, its first page has the slug `''`, `label` is the name in the side menu, and `sections` are the groups of the menu). Optional: `note` (added after the tags), `parts` (cards for the parts of a product) and `legal` (a line under the install block). The catalogue, the home page and the page `/projects/<slug>` are built from the list, and the export check expects that page.
 
 ## Write a blog post
 

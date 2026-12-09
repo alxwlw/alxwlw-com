@@ -17,6 +17,26 @@ export interface ProductPart {
 	href: string;
 }
 
+export interface DocsPageEntry {
+	/** Path of the source file in the product repository. */
+	file: string;
+	/** Last segment of the page address; '' is the first page of the product. */
+	slug: string;
+	/** Name in the side menu; the page title when absent. */
+	label?: string;
+}
+
+export interface DocsSection {
+	slug: string;
+	title: string;
+	pages: readonly DocsPageEntry[];
+}
+
+export interface DocsMap {
+	pages: readonly DocsPageEntry[];
+	sections?: readonly DocsSection[];
+}
+
 export interface Product {
 	slug: string;
 	name: string;
@@ -34,6 +54,8 @@ export interface Product {
 	parts?: { prompt: string; items: readonly ProductPart[] };
 	install: readonly TerminalLine[];
 	legal?: string;
+	/** The files of the product repository that become its pages under `/docs/<slug>`. */
+	docs: DocsMap;
 }
 
 const command = (text: string): TerminalLine => ({ kind: 'command', text });
@@ -89,6 +111,12 @@ export const PRODUCTS: readonly Product[] = [
 			command('ssh -L 18766:localhost:18766 you@your-server'),
 			comment('# then open http://localhost:18766'),
 		],
+		docs: {
+			pages: [
+				{ file: 'README.md', slug: '', label: 'Overview' },
+				{ file: 'docs/deploy.md', slug: 'deploy' },
+			],
+		},
 	},
 	{
 		slug: 'stack',
@@ -100,6 +128,28 @@ export const PRODUCTS: readonly Product[] = [
 		tags: ['MIT', 'CLI'],
 		visual: { kind: 'terminal', lines: STACK_INSTALL },
 		install: STACK_INSTALL,
+		docs: {
+			pages: [
+				{ file: 'README.md', slug: '', label: 'Overview' },
+				{ file: 'GLOSSARY.md', slug: 'glossary', label: 'Glossary' },
+				{ file: 'docs/release.md', slug: 'release' },
+			],
+			sections: [
+				{
+					slug: 'packages',
+					title: 'Packages',
+					pages: [
+						{
+							file: 'packages/oxlint-config/README.md',
+							slug: 'oxlint-config',
+							label: 'oxlint-config',
+						},
+						{ file: 'packages/repo-rules/README.md', slug: 'repo-rules', label: 'repo-rules' },
+						{ file: 'packages/tsconfig/README.md', slug: 'tsconfig', label: 'tsconfig' },
+					],
+				},
+			],
+		},
 	},
 	{
 		slug: 'wf-sync',
@@ -111,6 +161,9 @@ export const PRODUCTS: readonly Product[] = [
 		tags: ['MIT', 'Bun'],
 		visual: { kind: 'terminal', lines: WF_SYNC_INSTALL.filter((line) => line.kind !== 'comment') },
 		install: WF_SYNC_INSTALL,
+		docs: {
+			pages: [{ file: 'apps/wf-sync/README.md', slug: '', label: 'Overview' }],
+		},
 	},
 	{
 		slug: 'plane-bridge',
@@ -164,6 +217,30 @@ export const PRODUCTS: readonly Product[] = [
 		],
 		legal:
 			'plane-bridge is a community project. It is not affiliated with, endorsed by or supported by Plane Software, Inc.',
+		docs: {
+			pages: [{ file: 'README.md', slug: '', label: 'Overview' }],
+			sections: [
+				{
+					slug: 'integrations',
+					title: 'Integrations',
+					pages: [
+						{ file: 'apps/plane-hooks/README.md', slug: 'plane-hooks' },
+						{ file: 'apps/plane-discord/README.md', slug: 'plane-discord' },
+						{ file: 'apps/plane-miro/README.md', slug: 'plane-miro' },
+						{ file: 'apps/plane-graph/README.md', slug: 'plane-graph' },
+						{ file: 'apps/plane-mcp/README.md', slug: 'plane-mcp' },
+					],
+				},
+				{
+					slug: 'packages',
+					title: 'Packages',
+					pages: [
+						{ file: 'packages/plane-app/README.md', slug: 'plane-app', label: 'plane-app' },
+						{ file: 'packages/plane-kit/README.md', slug: 'plane-kit', label: 'plane-kit' },
+					],
+				},
+			],
+		},
 	},
 ];
 
