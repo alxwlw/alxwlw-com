@@ -92,11 +92,44 @@ describe('docs maps', () => {
 			},
 			'C.md',
 		],
+		[
+			'a bad slug of a section',
+			{
+				pages: [page('A.md', '')],
+				sections: [{ slug: 'Bad', title: 'S', pages: [page('C.md', 'c')] }],
+			},
+			'Bad',
+		],
+		[
+			'a repeated slug in a section',
+			{
+				pages: [page('A.md', '')],
+				sections: [{ slug: 's', title: 'S', pages: [page('C.md', 'c'), page('D.md', 'c')] }],
+			},
+			'D.md',
+		],
+		[
+			'a file repeated between a page and a section',
+			{
+				pages: [page('A.md', '')],
+				sections: [{ slug: 's', title: 'S', pages: [page('A.md', 'c')] }],
+			},
+			'A.md',
+		],
 	])('names %s', (_name, docs, value) => {
 		const problems = mapProblems({ slug: 'acme', docs });
 		expect(problems).toHaveLength(1);
 		expect(problems[0]).toContain('acme');
 		expect(problems[0]).toContain(value);
+	});
+
+	it('writes a problem as product, subject and rule, in that order', () => {
+		expect(
+			mapProblems({ slug: 'acme', docs: { pages: [page('A.md', ''), page('/B.md', 'b')] } }),
+		).toEqual(['acme: /B.md: file is absolute']);
+		expect(mapProblems({ slug: 'acme', docs: { pages: [page('A.md', 'a')] } })).toEqual([
+			'acme: acme: no first page (empty slug)',
+		]);
 	});
 
 	it('builds the root address and the address of a source file on the branch', () => {
