@@ -1,4 +1,4 @@
-import { defineCollections, defineConfig } from 'fumadocs-mdx/config';
+import { defineCollections, defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { z } from 'zod';
 
 export const blog = defineCollections({
@@ -13,5 +13,8 @@ export const blog = defineCollections({
 		draft: z.boolean().default(false),
 	}),
 });
+
+// The docs of the products: `.md` pages and `meta.json` files, written by the fetch step before a build.
+export const docs = defineDocs({ dir: 'content/docs' });
 
 export default defineConfig();

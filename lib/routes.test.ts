@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { docsRoutes } from './docs-map';
 import { PRODUCTS } from './products';
 import { expectedRoutes, STATIC_ROUTES } from './routes';
 
@@ -23,7 +24,9 @@ describe('expectedRoutes', () => {
 		const routes = expectedRoutes(NO_BLOG);
 		expect(routes.slice(0, STATIC_ROUTES.length)).toEqual(STATIC_ROUTES);
 		expect(STATIC_ROUTES).toContain('/');
-		expect(routes).toHaveLength(STATIC_ROUTES.length + PRODUCTS.length);
+		expect(routes).toHaveLength(
+			STATIC_ROUTES.length + PRODUCTS.length + docsRoutes(PRODUCTS).length,
+		);
 	});
 });
 
@@ -52,8 +55,16 @@ describe('expectedRoutes of the blog', () => {
 	});
 });
 
+describe('expectedRoutes of the docs', () => {
+	it('expects the docs entry page and every page of the docs maps', () => {
+		const routes = expectedRoutes(NO_BLOG);
+		expect(routes).toContain('/docs');
+		expect(routes).toEqual(expect.arrayContaining(docsRoutes(PRODUCTS)));
+	});
+});
+
 describe('STATIC_ROUTES', () => {
 	it('expects every static page of the site', () => {
-		expect(STATIC_ROUTES).toEqual(['/', '/about', '/projects', '/blog', '/rss.xml']);
+		expect(STATIC_ROUTES).toEqual(['/', '/about', '/projects', '/blog', '/docs', '/rss.xml']);
 	});
 });
