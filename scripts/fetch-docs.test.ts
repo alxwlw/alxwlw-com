@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
@@ -125,6 +133,13 @@ it('exits 1 and names the variable that points nowhere', () => {
 	expect(result.stderr).toContain('docs error: stack: DOCS_SOURCE_STACK: source-missing');
 });
 
+it('exits 1 for a variable that is set but empty', () => {
+	const { env } = sources();
+	const result = run(cwd, { ...env, DOCS_SOURCE_STACK: '' });
+	expect(result.code).toBe(1);
+	expect(result.stderr).toContain('docs error: stack: DOCS_SOURCE_STACK: source-missing');
+});
+
 it('exits 1 for a DOCS_SOURCE_ variable that names no product', () => {
 	const { env } = sources();
 	const result = run(cwd, { ...env, DOCS_SOURCE_STACKK: join(cwd, 'x') });
@@ -152,4 +167,54 @@ it('leaves no pages behind when a product fails after others were written', () =
 	expect(result.stderr).toContain('docs error: plane-bridge: README.md: missing-file');
 	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
 	expect(existsSync(join(cwd, 'public/docs-assets'))).toBe(false);
+});
+
+/** A `git` that clones a fixed directory and names a fixed commit; and a TMPDIR to look into afterwards. */
+function fakeGit(fixture: Record<string, string>) {
+	const bin = mkdtempSync(join(tmpdir(), 'fetch-docs-bin-'));
+	const files = mkdtempSync(join(tmpdir(), 'fetch-docs-files-'));
+	const scratch = mkdtempSync(join(tmpdir(), 'fetch-docs-tmp-'));
+	made.push(bin, files, scratch);
+	for (const [name, body] of Object.entries(fixture)) {
+		mkdirSync(dirname(join(files, name)), { recursive: true });
+		writeFileSync(join(files, name), body);
+	}
+	writeFileSync(
+		join(bin, 'git'),
+		[
+			'#!/bin/sh',
+			'if [ "$1" = clone ]; then',
+			'  for last; do :; done',
+			`  cp -R "${files}"/. "$last"`,
+			'  exit 0',
+			'fi',
+			'echo 0123456789abcdef0123456789abcdef01234567',
+			'',
+		].join('\n'),
+		{ mode: 0o755 },
+	);
+	return { env: { PATH: `${bin}:${process.env.PATH}`, TMPDIR: scratch }, scratch };
+}
+const allFiles = (body: (file: string) => string) =>
+	Object.fromEntries(
+		PRODUCTS.flatMap((product) => docsPages(product).map(({ file }) => [file, body(file)])),
+	);
+
+it('removes every temporary clone after a run that cloned all products', () => {
+	const { env, scratch } = fakeGit(allFiles((file) => `# ${file}\n\nText.\n`));
+	const result = run(cwd, env);
+	expect(result.stderr).toBe('');
+	expect(result.code).toBe(0);
+	expect(result.stdout.trim().split('\n')[0]).toBe(
+		'docs ok: cc-switch-web pages=2 images=0 ref=0123456',
+	);
+	expect(readdirSync(scratch)).toEqual([]);
+});
+
+it('removes the temporary clone of a product that fails', () => {
+	const { env, scratch } = fakeGit(allFiles((file) => `# ${file}\n\n[x](./nope.md)\n`));
+	const result = run(cwd, env);
+	expect(result.code).toBe(1);
+	expect(result.stderr).toContain('docs error: cc-switch-web: README.md:3: broken-link');
+	expect(readdirSync(scratch)).toEqual([]);
 });

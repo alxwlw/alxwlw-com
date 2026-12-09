@@ -112,11 +112,12 @@ it('falls back to the branch when git cannot name the commit of a local clone', 
 	expect(openSource(ACME, { DOCS_SOURCE_ACME: dir }, git).ref).toBe('main');
 });
 
-it('treats an empty variable as not set', () => {
-	const git: Git = () => ({ code: 0, stdout: 'abc1234def\n', stderr: '' });
-	const source = openSource(ACME, { DOCS_SOURCE_ACME: '' }, git);
-	expect(source.local).toBe(false);
-	source.close();
+it('fails with source-missing for an empty variable and never calls git', () => {
+	const git = vi.fn();
+	expect(() => openSource(ACME, { DOCS_SOURCE_ACME: '' }, git)).toThrow(
+		'DOCS_SOURCE_ACME: source-missing: the variable is empty',
+	);
+	expect(git).not.toHaveBeenCalled();
 });
 
 it('fails with source-missing and the name of the variable', () => {
@@ -294,6 +295,40 @@ it('treats a symbolic link in the source as a missing path for the transform', (
 	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, out())).toThrow(
 		'GUIDE.md:3: broken-link: LINKED.md',
 	);
+});
+
+it('reads a symbolic link in a directory of an image path as a missing path', () => {
+	const outside = repo({ 'shot.png': 'secret' });
+	const dir = repo({ ...FILES, 'README.md': '# Acme\n\n![x](linked/shot.png)\n' });
+	symlinkSync(outside, join(dir, 'linked'));
+	const target = out();
+	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, target)).toThrow(
+		'README.md:3: missing-image',
+	);
+	expect(existsSync(join(target.assetsDir, 'acme/linked'))).toBe(false);
+});
+
+it('reads a map file under a linked directory as missing', () => {
+	const outside = repo({ 'kit/README.md': '# Outside\n' });
+	const { 'packages/kit/README.md': _gone, ...rest } = FILES;
+	const dir = repo({ ...rest, 'README.md': '# Acme\n\nText.\n' });
+	symlinkSync(outside, join(dir, 'packages'));
+	const target = out();
+	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, target)).toThrow(
+		'packages/kit/README.md: missing-file',
+	);
+	expect(existsSync(target.contentDir)).toBe(false);
+});
+
+it('works on a source directory that is itself reached through a symbolic link', () => {
+	const link = join(temp(), 'root');
+	symlinkSync(repo(FILES), link);
+	const target = out();
+	expect(writeProductDocs(ACME, { dir: link, ref: 'main' }, target)).toEqual({
+		pages: 3,
+		assets: 1,
+	});
+	expect(existsSync(join(target.assetsDir, 'acme/docs/images/shot.png'))).toBe(true);
 });
 
 it('removes what an earlier run left and accepts missing directories', () => {

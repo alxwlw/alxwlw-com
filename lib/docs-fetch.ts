@@ -6,6 +6,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	realpathSync,
 	rmSync,
 	statSync,
 	writeFileSync,
@@ -73,7 +74,9 @@ export function openSource(
 ): DocsSource {
 	const name = sourceEnvName(product.slug);
 	const value = env[name];
-	if (value !== undefined && value !== '') {
+	// An empty value is as silent a pass as a misspelt name: only an absent variable means a clone.
+	if (value !== undefined) {
+		if (value === '') throw new DocsError('source-missing', name, 'the variable is empty');
 		if (!statSync(value, { throwIfNoEntry: false })?.isDirectory()) {
 			throw new DocsError('source-missing', name, value);
 		}
@@ -126,11 +129,18 @@ export function writeProductDocs(
 ): { pages: number; assets: number } {
 	const refs = docsPages(product);
 	const pages = new Map(refs.map((entry) => [entry.file, entry.url]));
+	// The root is resolved once, being allowed to lie behind a link. Below it every part of a path is looked at
+	// without following links, so that nothing is taken from outside the source directory.
+	const base = realpathSync(source.dir);
 	const kindAt = (path: string): 'file' | 'dir' | undefined => {
-		const stat = lstatSync(join(source.dir, path), { throwIfNoEntry: false });
-		// lstat does not follow a link: a symbolic link is neither a file nor a directory here.
-		if (stat === undefined) return undefined;
-		return stat.isDirectory() ? 'dir' : stat.isFile() ? 'file' : undefined;
+		let at = base;
+		for (const part of path.split('/').filter((name) => name !== '' && name !== '.')) {
+			const stat = lstatSync(at, { throwIfNoEntry: false });
+			if (!stat?.isDirectory()) return undefined;
+			at = join(at, part);
+		}
+		const stat = lstatSync(at, { throwIfNoEntry: false });
+		return stat?.isDirectory() ? 'dir' : stat?.isFile() ? 'file' : undefined;
 	};
 
 	// Everything is transformed before anything is written: a failing page leaves nothing of the product.
@@ -140,7 +150,7 @@ export function writeProductDocs(
 		if (kindAt(entry.file) !== 'file') {
 			throw new DocsError('missing-file', entry.file, 'not a regular file in the source');
 		}
-		const result = transformDoc(readFileSync(join(source.dir, entry.file), 'utf8'), {
+		const result = transformDoc(readFileSync(join(base, entry.file), 'utf8'), {
 			product: product.slug,
 			repo: product.repo,
 			ref: source.ref,
@@ -162,7 +172,7 @@ export function writeProductDocs(
 	for (const { from } of assets.values()) {
 		const target = join(out.assetsDir, product.slug, from);
 		mkdirSync(dirname(target), { recursive: true });
-		copyFileSync(join(source.dir, from), target);
+		copyFileSync(join(base, from), target);
 	}
 
 	const top = product.docs.pages.map((entry) => (entry.slug === '' ? 'index' : entry.slug));
