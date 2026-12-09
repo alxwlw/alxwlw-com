@@ -318,4 +318,27 @@ describe('docs transform', () => {
 			'README.md:3: missing-image: missing.png',
 		);
 	});
+
+	it('fails with unsupported-html for text that stands between two comments', () => {
+		expect(() => body('<!-- a --> keep me <!-- b -->')).toThrow(
+			'README.md:3: unsupported-html: <!-- a --> keep me <!-- b -->',
+		);
+		expect(() => body('<!-- a --> keep me')).toThrow('README.md:3: unsupported-html: <!-- a -->');
+		expect(() => body('<!-- a')).toThrow('README.md:3: unsupported-html: <!-- a');
+	});
+
+	it('drops several comments in one block and keeps the text around it', () => {
+		const result = body('Before.\n\n<!-- a -->\n<!-- b -->  <!-- c -->\n\nAfter.');
+		expect(result).toContain('Before.');
+		expect(result).toContain('After.');
+		expect(result).not.toMatch(/<!--|[abc] -->/);
+	});
+
+	it('drops a comment that holds a tag, and a comment spread over lines', () => {
+		const result = body('A.\n\n<!-- note <b>x</b>\nmore -->\n\nB.');
+		expect(result).not.toContain('note');
+		expect(result).not.toContain('<b>');
+		expect(result).toContain('A.');
+		expect(result).toContain('B.');
+	});
 });

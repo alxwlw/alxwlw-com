@@ -63,7 +63,7 @@ export function assetUrl(product: string, repoPath: string): string {
 }
 
 const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-const COMMENT = /^<!--[\s\S]*-->$/;
+const COMMENT = /<!--[\s\S]*?-->/g;
 const HTML_DETAIL = 40;
 /** The only files that become docs assets: raster images a browser shows as they are. */
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif']);
@@ -75,6 +75,10 @@ function imageExtension(url: string): string {
 	const dot = name.lastIndexOf('.');
 	return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
 }
+
+/** An html node that is comments and whitespace alone: one comment, or several set apart by blanks or breaks. */
+const isCommentsOnly = (html: string) =>
+	html.trimStart().startsWith('<!--') && html.replace(COMMENT, '').trim() === '';
 
 /** A target with a scheme or `//`: not a path of the repository. */
 const isAbsolute = (url: string) => SCHEME.test(url) || url.startsWith('//');
@@ -97,7 +101,7 @@ const isBlank = (node: PhrasingContent) => node.type === 'text' && node.value.tr
 function dropBadgesAndComments(parent: Parent): void {
 	const kept: Parent['children'] = [];
 	for (const child of parent.children) {
-		if (child.type === 'html' && COMMENT.test(child.value.trim())) continue;
+		if (child.type === 'html' && isCommentsOnly(child.value)) continue;
 		if (isBadgeImage(child as PhrasingContent)) continue;
 		if (child.type === 'link') {
 			const inner = child.children;
