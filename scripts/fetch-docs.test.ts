@@ -169,6 +169,20 @@ it('leaves no pages behind when a product fails after others were written', () =
 	expect(existsSync(join(cwd, 'public/docs-assets'))).toBe(false);
 });
 
+it('exits 1 for an image that is a script and leaves no file of it under the assets', () => {
+	const { env, dirs } = sources();
+	const dir = dirs['plane-bridge']!;
+	writeFileSync(join(dir, 'probe.mjs'), 'export default 1;\n');
+	writeFileSync(join(dir, 'README.md'), '# plane-bridge\n\n![p](probe.mjs)\n');
+	const result = run(cwd, env);
+	expect(result.code).toBe(1);
+	expect(result.stderr).toContain(
+		'docs error: plane-bridge: README.md:3: unsupported-image: probe.mjs',
+	);
+	expect(existsSync(join(cwd, 'public/docs-assets'))).toBe(false);
+	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
+});
+
 /** A `git` that clones a fixed directory and names a fixed commit; and a TMPDIR to look into afterwards. */
 function fakeGit(fixture: Record<string, string>) {
 	const bin = mkdtempSync(join(tmpdir(), 'fetch-docs-bin-'));

@@ -21,6 +21,18 @@ const TREE: Record<string, 'file' | 'dir'> = {
 	'docs/a.md': 'file',
 	'docs/images': 'dir',
 	'docs/images/shot.png': 'file',
+	'docs/images/shot.PNG': 'file',
+	'docs/images/a.png': 'file',
+	'docs/images/a.jpg': 'file',
+	'docs/images/a.jpeg': 'file',
+	'docs/images/a.gif': 'file',
+	'docs/images/a.webp': 'file',
+	'docs/images/a.avif': 'file',
+	'tool.mjs': 'file',
+	'page.md': 'file',
+	'x.htm': 'file',
+	'diagram.svg': 'file',
+	noext: 'file',
 };
 function run(markdown: string, file = 'README.md') {
 	return transformDoc(markdown, {
@@ -110,7 +122,7 @@ describe('docs transform', () => {
 			'README.md:3: missing-image: docs/images/none.png',
 		);
 		expect(() => run('# T\n\n![x](docs/images)\n')).toThrow(
-			'README.md:3: missing-image: docs/images',
+			'README.md:3: unsupported-image: docs/images',
 		);
 	});
 
@@ -261,5 +273,49 @@ describe('docs transform', () => {
 		expect(result).toContain('**bold** end');
 		expect(result).not.toContain('badge');
 		expect(body('[](GUIDE.md)')).toContain('[](/docs/acme/guide)');
+	});
+
+	it.each(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'])(
+		'accepts a .%s image and lists it as an asset',
+		(ext) => {
+			const path = `docs/images/a.${ext}`;
+			const result = run(`# T\n\n![x](${path})\n`);
+			expect(result.assets).toEqual([{ from: path, url: `/docs-assets/acme/${path}` }]);
+		},
+	);
+
+	it('compares the extension of an image without regard to case and ignores a fragment and a query', () => {
+		expect(run('# T\n\n![x](docs/images/shot.PNG)\n').assets).toEqual([
+			{ from: 'docs/images/shot.PNG', url: '/docs-assets/acme/docs/images/shot.PNG' },
+		]);
+		expect(run('# T\n\n![x](docs/images/shot.png#a)\n').assets).toHaveLength(1);
+		expect(() => run('# T\n\n![x](tool.mjs#a.png)\n')).toThrow('unsupported-image');
+		expect(() => run('# T\n\n![x](tool.mjs?a=.png)\n')).toThrow('unsupported-image');
+	});
+
+	it.each(['tool.mjs', 'page.md', 'x.htm', 'diagram.svg', 'noext'])(
+		'fails with unsupported-image for the image target %s, and lists no asset',
+		(target) => {
+			expect(() => run(`# T\n\n![x](${target})\n`)).toThrow(
+				`README.md:3: unsupported-image: ${target}`,
+			);
+			let error: unknown;
+			try {
+				run(`# T\n\nOne.\n\n![x](${target})\n`);
+			} catch (caught) {
+				error = caught;
+			}
+			expect(error).toBeInstanceOf(DocsError);
+			expect(error).toMatchObject({ kind: 'unsupported-image', where: 'README.md:5' });
+		},
+	);
+
+	it('checks the extension before it looks the file up', () => {
+		expect(() => run('# T\n\n![x](missing.svg)\n')).toThrow(
+			'README.md:3: unsupported-image: missing.svg',
+		);
+		expect(() => run('# T\n\n![x](missing.png)\n')).toThrow(
+			'README.md:3: missing-image: missing.png',
+		);
 	});
 });

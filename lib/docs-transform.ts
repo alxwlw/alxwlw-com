@@ -11,6 +11,7 @@ export type DocsErrorKind =
 	| 'broken-link'
 	| 'outside-repo'
 	| 'missing-image'
+	| 'unsupported-image'
 	| 'unsupported-html'
 	| 'unsupported-reference'
 	// thrown by the fetch step, not by this module
@@ -64,6 +65,16 @@ export function assetUrl(product: string, repoPath: string): string {
 const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 const COMMENT = /^<!--[\s\S]*-->$/;
 const HTML_DETAIL = 40;
+/** The only files that become docs assets: raster images a browser shows as they are. */
+const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif']);
+
+/** The extension of a relative target, without `#fragment` and `?query`, lower-cased; '' for none. */
+function imageExtension(url: string): string {
+	const path = url.split(/[#?]/, 1)[0] ?? '';
+	const name = path.slice(path.lastIndexOf('/') + 1);
+	const dot = name.lastIndexOf('.');
+	return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
+}
 
 /** A target with a scheme or `//`: not a path of the repository. */
 const isAbsolute = (url: string) => SCHEME.test(url) || url.startsWith('//');
@@ -182,6 +193,8 @@ export function transformDoc(markdown: string, context: DocContext): DocResult {
 	const assets = new Map<string, DocAsset>();
 	const rewriteImage = (node: Image) => {
 		if (isAbsolute(node.url) || node.url.startsWith('#')) return;
+		// Before the file is looked up: what is not a raster image is never copied, whether it exists or not.
+		if (!IMAGE_EXTENSIONS.has(imageExtension(node.url))) fail('unsupported-image', node, node.url);
 		const { path, anchor } = resolve(node, node.url);
 		if (entryKind(path) !== 'file') fail('missing-image', node, node.url);
 		const url = assetUrl(product, path);
