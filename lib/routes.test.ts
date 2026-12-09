@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { docsRoutes } from './docs-map';
 import { PRODUCTS } from './products';
-import { expectedRoutes, STATIC_ROUTES } from './routes';
+import { expectedRoutes, SEARCH_INDEX_PATH, STATIC_ROUTES } from './routes';
 
 // A directory that does not exist is an empty blog, whatever `content/blog` holds while a post is being tried.
 const NO_BLOG = 'no-such-blog-directory';
@@ -65,6 +65,19 @@ describe('expectedRoutes of the docs', () => {
 
 describe('STATIC_ROUTES', () => {
 	it('expects every static page of the site', () => {
-		expect(STATIC_ROUTES).toEqual(['/', '/about', '/projects', '/blog', '/docs', '/rss.xml']);
+		expect(STATIC_ROUTES).toEqual([
+			'/',
+			'/about',
+			'/projects',
+			'/blog',
+			'/docs',
+			'/rss.xml',
+			'/search.json',
+		]);
+	});
+
+	it('expects the search index as a file', () => {
+		expect(SEARCH_INDEX_PATH).toBe('/search.json');
+		expect(expectedRoutes(NO_BLOG)).toContain('/search.json');
 	});
 });

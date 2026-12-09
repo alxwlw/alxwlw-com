@@ -7,7 +7,15 @@ export type ProblemKind =
 	| 'broken-link'
 	| 'broken-fragment'
 	| 'duplicate-id'
-	| 'forbidden-string';
+	| 'forbidden-string'
+	| 'missing-in-search';
+
+export interface SearchExpectation {
+	/** The index file, relative to the export directory: 'search.json'. */
+	file: string;
+	/** The addresses of the pages the index must hold. */
+	routes: readonly string[];
+}
 
 export interface ExportProblem {
 	kind: ProblemKind;
@@ -138,6 +146,7 @@ export async function checkExport(
 	outDir: string,
 	expected: readonly string[],
 	denylist: readonly RegExp[] = [],
+	search?: SearchExpectation,
 ): Promise<ExportProblem[]> {
 	const problems: ExportProblem[] = [];
 	const files = await listFiles(outDir);
@@ -220,6 +229,23 @@ export async function checkExport(
 				where: `/${file}`,
 				detail: `denylist entry #${number}`,
 			});
+		}
+	}
+
+	if (search !== undefined) {
+		if (!fileSet.has(search.file)) {
+			problems.push({
+				kind: 'missing-in-search',
+				where: `/${search.file}`,
+				detail: 'no search index',
+			});
+		} else {
+			const index = await readFile(join(outDir, search.file), 'utf8');
+			for (const route of search.routes) {
+				if (!index.includes(JSON.stringify(route))) {
+					problems.push({ kind: 'missing-in-search', where: route, detail: search.file });
+				}
+			}
 		}
 	}
 

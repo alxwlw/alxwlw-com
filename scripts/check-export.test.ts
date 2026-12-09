@@ -5,8 +5,10 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { docsRoutes } from '../lib/docs-map';
 import { FORBIDDEN } from '../lib/export-check';
-import { expectedRoutes } from '../lib/routes';
+import { PRODUCTS } from '../lib/products';
+import { expectedRoutes, SEARCH_INDEX_PATH } from '../lib/routes';
 
 const SCRIPT = resolve(import.meta.dirname, 'check-export.mts');
 // The tool shim of the toolchain picks its version from the working directory, and the script runs in a
@@ -56,9 +58,12 @@ const PLANNED = expectedRoutes('no-such-blog-directory');
 const isFileRoute = (route: string) => /\.[^/]+$/.test(route);
 // An empty page for every planned route but the home page (a feed or another file route gets a file of its
 // own name), so that a test sees only the problem it makes and keeps passing when one more page is planned.
+const SEARCH_INDEX = JSON.stringify(docsRoutes(PRODUCTS).map((url) => ({ url })));
 const PLANNED_PAGES = Object.fromEntries(
 	PLANNED.filter((route) => route !== '/').map((route) =>
-		isFileRoute(route) ? [route.slice(1), '<rss/>'] : [`${route.slice(1)}.html`, '<p>page</p>'],
+		isFileRoute(route)
+			? [route.slice(1), route === SEARCH_INDEX_PATH ? SEARCH_INDEX : '<rss/>']
+			: [`${route.slice(1)}.html`, '<p>page</p>'],
 	),
 );
 const PAGES = PLANNED.filter((route) => !isFileRoute(route)).length;
@@ -76,6 +81,12 @@ describe('check-export script', () => {
 		const result = run(await cwdWith({ ...GOOD, '_not-found.html': '<p>x</p>' }));
 		expect(result.code).toBe(0);
 		expect(result.lines.at(-1)).toBe(`export ok: ${PAGES} pages`);
+	});
+
+	it('exits 1 when the search index lacks a docs page', async () => {
+		const result = run(await cwdWith({ ...GOOD, 'search.json': '[]' }));
+		expect(result.code).toBe(1);
+		expect(result.lines).toContain('missing-in-search /docs/cc-switch-web: search.json');
 	});
 
 	it('says so first when no denylist is given', async () => {

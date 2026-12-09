@@ -33,6 +33,17 @@ describe('the root layout', () => {
 	});
 });
 
+describe('the search of the docs', () => {
+	it('serves the search index statically from the docs source and points the search dialog at it', () => {
+		const route = readFileSync(new URL('../app/search.json/route.ts', import.meta.url), 'utf8');
+		expect(route).toContain("export const dynamic = 'force-static';");
+		expect(route).toContain('export const { staticGET: GET } = createFromSource(docsSource);');
+		const layout = readFileSync(new URL('../app/layout.tsx', import.meta.url), 'utf8');
+		expect(layout).toContain("search={{ options: { type: 'static', api: SEARCH_INDEX_PATH } }}");
+		expect(layout).not.toContain('enabled: false');
+	});
+});
+
 describe('the 404 page', () => {
 	it('is titled `Not found`, in the shell', () => {
 		const source = readFileSync(new URL('../app/not-found.tsx', import.meta.url), 'utf8');

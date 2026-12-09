@@ -483,3 +483,57 @@ describe('checkExport of the text an inline script holds', () => {
 		]);
 	});
 });
+
+describe('checkExport of the search index', () => {
+	const SEARCH = { file: 'search.json', routes: ['/docs/acme', '/docs/acme/guide'] };
+	const index = (...urls: string[]) => JSON.stringify({ docs: urls.map((url) => ({ url })) });
+	const EXPECTED = ['/', '/search.json'];
+
+	it('passes an index that holds every docs page', async () => {
+		const dir = await site({ ...BASE, 'search.json': index('/docs/acme', '/docs/acme/guide') });
+		expect(await checkExport(dir, EXPECTED, [], SEARCH)).toEqual([]);
+	});
+
+	it('reports a docs page the search index does not hold', async () => {
+		const dir = await site({ ...BASE, 'search.json': index('/docs/acme') });
+		expect(await checkExport(dir, EXPECTED, [], SEARCH)).toEqual([
+			{ kind: 'missing-in-search', where: '/docs/acme/guide', detail: 'search.json' },
+		]);
+	});
+
+	it('does not take a longer address for the page', async () => {
+		const dir = await site({
+			...BASE,
+			'search.json': index('/docs/acme/guide', '/docs/acme#top'),
+		});
+		expect(await checkExport(dir, EXPECTED, [], SEARCH)).toEqual([
+			{ kind: 'missing-in-search', where: '/docs/acme', detail: 'search.json' },
+		]);
+	});
+
+	it('reports a missing search index once', async () => {
+		const dir = await site(BASE);
+		expect(await checkExport(dir, ['/'], [], SEARCH)).toEqual([
+			{ kind: 'missing-in-search', where: '/search.json', detail: 'no search index' },
+		]);
+	});
+
+	it('checks no search index when none is expected', async () => {
+		const dir = await site({ ...BASE, 'search.json': '[]' });
+		expect(await checkExport(dir, EXPECTED, [])).toEqual([]);
+	});
+
+	it('finds a forbidden string in the search index', async () => {
+		const dir = await site({
+			...BASE,
+			'search.json': index('/docs/acme', '/docs/acme/guide').replace(
+				'}]}',
+				',"text":"op://v/i"}]}',
+			),
+		});
+		const problems = await checkExport(dir, EXPECTED, [], SEARCH);
+		expect(problems).toEqual([
+			{ kind: 'forbidden-string', where: '/search.json', detail: FORBIDDEN[0]?.source },
+		]);
+	});
+});
