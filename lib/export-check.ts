@@ -61,6 +61,17 @@ export async function listPages(outDir: string): Promise<string[]> {
 	return (await listFiles(outDir)).filter(isSitePage).map(routeOf);
 }
 
+/**
+ * Reads the JS escapes of `<`, `>` and `&` (`\u003c`, `\u003e`, `\u0026`, hex digits in either case) as the
+ * characters they stand for: Next writes the page text into an inline script with these escapes. No other escape is read.
+ */
+export function decodeScriptEscapes(text: string): string {
+	return text.replace(
+		/\\u00(3c|3e|26)/gi,
+		(_, digits: string) => ({ '3c': '<', '3e': '>', '26': '&' })[digits.toLowerCase()] as string,
+	);
+}
+
 function stripScripts(html: string): string {
 	return html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
 }
@@ -197,7 +208,7 @@ export async function checkExport(
 
 	for (const file of files) {
 		if (file.startsWith('_next/') || !TEXT_FILE.test(file)) continue;
-		const text = await readFile(join(outDir, file), 'utf8');
+		const text = decodeScriptEscapes(await readFile(join(outDir, file), 'utf8'));
 		for (const pattern of FORBIDDEN) {
 			if (pattern.test(text)) {
 				problems.push({ kind: 'forbidden-string', where: `/${file}`, detail: pattern.source });

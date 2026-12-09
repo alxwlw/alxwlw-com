@@ -4,7 +4,13 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { checkExport, denylistFromEnv, FORBIDDEN, listPages } from './export-check';
+import {
+	checkExport,
+	decodeScriptEscapes,
+	denylistFromEnv,
+	FORBIDDEN,
+	listPages,
+} from './export-check';
 import { expectedRoutes } from './routes';
 
 const made: string[] = [];
@@ -423,5 +429,57 @@ describe('denylistFromEnv', () => {
 		expect(denylistFromEnv(undefined)).toEqual([]);
 		expect(denylistFromEnv('')).toEqual([]);
 		expect(denylistFromEnv(' \n, ')).toEqual([]);
+	});
+});
+
+// The escapes are built from the backslash, so that no tool turns them into the characters they stand for.
+const BS = String.fromCharCode(92);
+const escape = (digits: string) => `${BS}u${digits}`;
+const ESC_OPEN = escape('003c');
+const ESC_CLOSE = escape('003e');
+const ESC_AMP = escape('0026');
+
+describe('decodeScriptEscapes', () => {
+	it('reads the escapes of <, > and & in either case and leaves other escapes as they are', () => {
+		expect(decodeScriptEscapes(`${ESC_OPEN}${escape('003E')}${ESC_AMP}${escape('003C')}`)).toBe(
+			'<>&<',
+		);
+		const kept = `${escape('0041')} ${BS}u003 ${BS}n ${BS}"`;
+		expect(decodeScriptEscapes(kept)).toBe(kept);
+	});
+});
+
+describe('checkExport of the text an inline script holds', () => {
+	const script = (text: string) => `<p>hello</p><script>self.__next_f.push(["${text}"])</script>`;
+
+	it('finds nothing in an escaped placeholder host that the visible text writes with entities', async () => {
+		const html = `<p>https://app.&lt;tailnet&gt;.ts.net</p>${script(`https://app.${ESC_OPEN}tailnet${ESC_CLOSE}.ts.net`)}`;
+		const dir = await site({ ...BASE, 'index.html': html });
+		expect(await checkExport(dir, ['/'])).toEqual([]);
+	});
+
+	it.each(['box.tail0000.ts.net', `${ESC_CLOSE}box.tail0000.ts.net`])(
+		'still finds a real host in an inline script: %s',
+		async (text) => {
+			const dir = await site({ ...BASE, 'index.html': script(text) });
+			const problems = await checkExport(dir, ['/']);
+			expect(problems).toHaveLength(1);
+			expect(problems[0]).toMatchObject({ kind: 'forbidden-string', where: '/index.html' });
+		},
+	);
+
+	it('finds a 1Password reference written right after an escaped bracket', async () => {
+		const dir = await site({ ...BASE, 'index.html': script(`${ESC_CLOSE}op://vault/item`) });
+		const problems = await checkExport(dir, ['/']);
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toMatchObject({ kind: 'forbidden-string', where: '/index.html' });
+		expect(FORBIDDEN.map((re) => re.source)).toContain(problems[0]?.detail);
+	});
+
+	it('finds a denylist word written right after an escaped bracket', async () => {
+		const dir = await site({ ...BASE, 'index.html': script(`${ESC_CLOSE}acme`) });
+		expect(await checkExport(dir, ['/'], denylistFromEnv('acme'))).toEqual([
+			{ kind: 'forbidden-string', where: '/index.html', detail: 'denylist entry #1' },
+		]);
 	});
 });
