@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vitest';
+
+import { assetUrl, DocsError, transformDoc } from './docs-transform';
+
+const PAGES = new Map([
+	['README.md', '/docs/acme'],
+	['GUIDE.md', '/docs/acme/guide'],
+	['packages/kit/README.md', '/docs/acme/packages/kit'],
+]);
+const TREE: Record<string, 'file' | 'dir'> = {
+	'': 'dir',
+	'README.md': 'file',
+	'GUIDE.md': 'file',
+	LICENSE: 'file',
+	packages: 'dir',
+	'packages/kit': 'dir',
+	'packages/kit/README.md': 'file',
+	'packages/tool': 'dir',
+	'packages/tool/index.ts': 'file',
+	docs: 'dir',
+	'docs/a.md': 'file',
+	'docs/images': 'dir',
+	'docs/images/shot.png': 'file',
+};
+function run(markdown: string, file = 'README.md') {
+	return transformDoc(markdown, {
+		product: 'acme',
+		repo: 'acme/widgets',
+		ref: 'abc123',
+		file,
+		pages: PAGES,
+		entryKind: (path) => TREE[path],
+	});
+}
+const body = (markdown: string, file?: string) => run(`# T\n\n${markdown}\n`, file).body;
+
+describe('docs transform', () => {
+	it('takes the title from the first # heading and drops the heading from the body', () => {
+		const result = run('# Acme `kit` tool\n\nText.\n\n## Next\n');
+		expect(result.title).toBe('Acme kit tool');
+		expect(result.body).not.toContain('# Acme');
+		expect(result.body).toContain('Text.');
+		expect(result.body).toContain('## Next');
+	});
+
+	it('fails with missing-title when there is no # heading', () => {
+		expect(() => run('## Only\n\nText.\n')).toThrow('README.md: missing-title');
+	});
+
+	it.each([
+		['[g](./GUIDE.md#setup)', 'README.md', '](/docs/acme/guide#setup)'],
+		['[r](../README.md)', 'docs/a.md', '](/docs/acme)'],
+		['[k](packages/kit)', 'README.md', '](/docs/acme/packages/kit)'],
+		['[k](packages/kit/#use)', 'README.md', '](/docs/acme/packages/kit#use)'],
+		['[up](..)', 'docs/a.md', '](/docs/acme)'],
+		['[l](LICENSE)', 'README.md', '](https://github.com/acme/widgets/blob/abc123/LICENSE)'],
+		[
+			'[t](packages/tool)',
+			'README.md',
+			'](https://github.com/acme/widgets/tree/abc123/packages/tool)',
+		],
+		[
+			'[s](/packages/tool/index.ts#L3)',
+			'docs/a.md',
+			'](https://github.com/acme/widgets/blob/abc123/packages/tool/index.ts#L3)',
+		],
+		['[d](docs/a.md)', 'README.md', '](https://github.com/acme/widgets/blob/abc123/docs/a.md)'],
+	])('rewrites %s written in %s', (markdown, file, expected) => {
+		expect(body(markdown, file)).toContain(expected);
+	});
+
+	it.each(['https://example.test/x', 'mailto:a@example.test', '#local', '//example.test/x'])(
+		'leaves %s alone',
+		(url) => {
+			expect(body(`[x](${url})`)).toContain(`](${url})`);
+		},
+	);
+
+	it('fails with broken-link and the line for a target that is not in the repository', () => {
+		expect(() => run('# T\n\nOne.\n\n[x](./nope.md)\n')).toThrow(
+			'README.md:5: broken-link: ./nope.md',
+		);
+	});
+
+	it('fails with outside-repo for a target above the repository root', () => {
+		expect(() => run('# T\n\n[x](../../x.md)\n', 'docs/a.md')).toThrow(
+			'docs/a.md:3: outside-repo: ../../x.md',
+		);
+	});
+
+	it('rewrites a relative image, keeps its alt and lists the file once', () => {
+		const result = run(
+			'# T\n\n![Shot one](docs/images/shot.png)\n\n![Again](./docs/images/shot.png)\n',
+		);
+		expect(result.body).toContain('![Shot one](/docs-assets/acme/docs/images/shot.png)');
+		expect(result.body).toContain('![Again](/docs-assets/acme/docs/images/shot.png)');
+		expect(result.assets).toEqual([
+			{ from: 'docs/images/shot.png', url: '/docs-assets/acme/docs/images/shot.png' },
+		]);
+	});
+
+	it('gives one address to an image reached from another directory', () => {
+		expect(
+			run('# T\n\n![S](../../docs/images/shot.png)\n', 'packages/kit/README.md').assets,
+		).toEqual([{ from: 'docs/images/shot.png', url: '/docs-assets/acme/docs/images/shot.png' }]);
+	});
+
+	it('fails with missing-image for an image that is not a file of the repository', () => {
+		expect(() => run('# T\n\n![x](docs/images/none.png)\n')).toThrow(
+			'README.md:3: missing-image: docs/images/none.png',
+		);
+		expect(() => run('# T\n\n![x](docs/images)\n')).toThrow(
+			'README.md:3: missing-image: docs/images',
+		);
+	});
+
+	it('leaves an absolute image alone and lists nothing for it', () => {
+		const result = run('# T\n\n![x](https://example.test/a.png)\n');
+		expect(result.body).toContain('![x](https://example.test/a.png)');
+		expect(result.assets).toEqual([]);
+	});
+
+	it('drops badges with their links and the paragraph they leave empty', () => {
+		const result = run(
+			[
+				'# T',
+				'',
+				'Lead.',
+				'',
+				'[![Release](https://img.shields.io/github/v/release/acme/widgets)](https://github.com/acme/widgets/releases)',
+				'[![CI](https://github.com/acme/widgets/actions/workflows/ci.yml/badge.svg)](https://github.com/acme/widgets/actions/workflows/ci.yml)',
+				'[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)',
+				'',
+				'![Shot](docs/images/shot.png)',
+				'',
+			].join('\n'),
+		);
+		expect(result.body.trim()).toBe('Lead.\n\n![Shot](/docs-assets/acme/docs/images/shot.png)');
+	});
+
+	it('touches nothing inside code', () => {
+		const result = run(
+			[
+				'# T',
+				'',
+				'Run `acme <tool>',
+				'check [x](./nope.md)` now.',
+				'',
+				'```md',
+				'[x](./nope.md) <div>',
+				'```',
+				'',
+			].join('\n'),
+		);
+		expect(result.body).toContain('<tool>');
+		expect(result.body).toContain('[x](./nope.md) <div>');
+	});
+
+	it('drops an HTML comment', () => {
+		const result = body('A.\n\n<!-- note -->\n\nB.');
+		expect(result).not.toContain('note');
+		expect(result).toContain('A.');
+		expect(result).toContain('B.');
+	});
+
+	it.each([
+		['<details><summary>More</summary>\n\nText\n\n</details>', 'details'],
+		['Press <kbd>K</kbd>.', 'kbd'],
+		['Use <name> here.', 'name'],
+	])('fails with unsupported-html for %s', (markdown, tag) => {
+		expect(() => body(markdown)).toThrow(`README.md:3: unsupported-html: <${tag}`);
+	});
+
+	it('rewrites a link definition and refuses an image reference', () => {
+		expect(body('[g][guide]\n\n[guide]: ./GUIDE.md')).toContain('[guide]: /docs/acme/guide');
+		expect(() => body('![s][shot]\n\n[shot]: docs/images/shot.png')).toThrow(
+			'README.md:3: unsupported-reference',
+		);
+	});
+
+	it('keeps a table a table', () => {
+		expect(body('| A | B |\n| - | - |\n| 1 | [g](GUIDE.md) |')).toMatch(
+			/\|\s*1\s*\|\s*\[g\]\(\/docs\/acme\/guide\)\s*\|/,
+		);
+	});
+
+	it('decodes percent escapes, resolves the path and keeps the anchor', () => {
+		expect(body('[x](docs/%2E%2E/GUIDE.md)')).toContain('](/docs/acme/guide)');
+		expect(body('[x](docs/../GUIDE.md#a%20b)')).toContain('](/docs/acme/guide#a%20b)');
+		expect(() => body('[x](docs/no%20such.md)')).toThrow(
+			'README.md:3: broken-link: docs/no%20such.md',
+		);
+	});
+
+	it('names the file, the kind and the target in a DocsError', () => {
+		let error: unknown;
+		try {
+			run('# T\n\n[x](./nope.md)\n', 'docs/a.md');
+		} catch (caught) {
+			error = caught;
+		}
+		expect(error).toBeInstanceOf(DocsError);
+		expect(error).toMatchObject({
+			kind: 'broken-link',
+			where: 'docs/a.md:3',
+			message: 'docs/a.md:3: broken-link: ./nope.md',
+		});
+	});
+
+	it('builds the address of an asset', () => {
+		expect(assetUrl('acme', 'docs/images/shot.png')).toBe('/docs-assets/acme/docs/images/shot.png');
+	});
+
+	it('keeps a link around an image that is not a badge and drops only the badge from mixed text', () => {
+		const result = body(
+			'See [![Shot](docs/images/shot.png)](GUIDE.md) and ![b](https://img.shields.io/x) end.',
+		);
+		expect(result).toContain('[![Shot](/docs-assets/acme/docs/images/shot.png)](/docs/acme/guide)');
+		expect(result).not.toContain('shields');
+		expect(result).toMatch(/ and\s+end\./);
+	});
+
+	it('reports the line of a node inside a table row', () => {
+		expect(() => body('| A |\n| - |\n| [x](./nope.md) |')).toThrow(
+			'README.md:5: broken-link: ./nope.md',
+		);
+	});
+
+	it('cuts the detail of unsupported html at 40 characters', () => {
+		const long = `<div>${'x'.repeat(60)}</div>`;
+		expect(() => body(long)).toThrow(`README.md:3: unsupported-html: ${long.slice(0, 40)}`);
+		expect(() => body(long)).not.toThrow(long.slice(0, 41));
+	});
+});
