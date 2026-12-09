@@ -83,33 +83,24 @@ const isBadgeImage = (node: PhrasingContent): node is Image =>
 const isBlank = (node: PhrasingContent) => node.type === 'text' && node.value.trim() === '';
 
 /** Drops badges, the links that held only badges, HTML comments, and the paragraphs this leaves empty. */
-function dropBadgesAndComments(parent: Parent): boolean {
-	let changed = false;
+function dropBadgesAndComments(parent: Parent): void {
 	const kept: Parent['children'] = [];
 	for (const child of parent.children) {
-		if (child.type === 'html' && COMMENT.test(child.value.trim())) {
-			changed = true;
-			continue;
-		}
-		if (isBadgeImage(child as PhrasingContent)) {
-			changed = true;
-			continue;
-		}
+		if (child.type === 'html' && COMMENT.test(child.value.trim())) continue;
+		if (isBadgeImage(child as PhrasingContent)) continue;
 		if (child.type === 'link') {
 			const inner = child.children;
-			if (inner.some(isBadgeImage) && inner.every((part) => isBadgeImage(part) || isBlank(part))) {
-				changed = true;
+			if (inner.some(isBadgeImage) && inner.every((part) => isBadgeImage(part) || isBlank(part)))
 				continue;
-			}
 		}
-		if ('children' in child && dropBadgesAndComments(child)) {
-			changed = true;
+		if ('children' in child) {
+			dropBadgesAndComments(child);
+			// A paragraph cannot be blank in the source, so a blank one is what the drops left.
 			if (child.type === 'paragraph' && child.children.every(isBlank)) continue;
 		}
 		kept.push(child);
 	}
 	parent.children = kept;
-	return changed;
 }
 
 interface Target {

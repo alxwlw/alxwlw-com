@@ -200,6 +200,7 @@ describe('docs transform', () => {
 			error = caught;
 		}
 		expect(error).toBeInstanceOf(DocsError);
+		expect((error as DocsError).name).toBe('DocsError');
 		expect(error).toMatchObject({
 			kind: 'broken-link',
 			where: 'docs/a.md:3',
@@ -230,5 +231,35 @@ describe('docs transform', () => {
 		const long = `<div>${'x'.repeat(60)}</div>`;
 		expect(() => body(long)).toThrow(`README.md:3: unsupported-html: ${long.slice(0, 40)}`);
 		expect(() => body(long)).not.toThrow(long.slice(0, 41));
+	});
+
+	it('keeps the second level-1 heading in the body', () => {
+		const result = run('# One\n\nText.\n\n# Two\n');
+		expect(result.title).toBe('One');
+		expect(result.body).toContain('# Two');
+	});
+
+	it('fails with missing-title for an empty level-1 heading', () => {
+		expect(() => run('#\n\nText.\n')).toThrow('README.md: missing-title');
+	});
+
+	it('fails with broken-link for a target with a broken percent escape and for an empty one', () => {
+		expect(() => body('[x](%E0%A4%A)')).toThrow('README.md:3: broken-link: %E0%A4%A');
+		expect(() => body('[x]()')).toThrow('README.md:3: broken-link: ');
+	});
+
+	it('leaves an image anchor and an image address that does not parse alone', () => {
+		const result = run('# T\n\n![a](#frag) ![b](http://[bad)\n');
+		expect(result.body).toContain('![a](#frag)');
+		expect(result.body).toContain('![b](http://\\[bad)');
+		expect(result.assets).toEqual([]);
+	});
+
+	it('keeps what is left of a link that held a badge among other content', () => {
+		const result = body('[![b](https://example.test/badge.svg) CI status](GUIDE.md) **bold** end');
+		expect(result).toContain('[ CI status](/docs/acme/guide)');
+		expect(result).toContain('**bold** end');
+		expect(result).not.toContain('badge');
+		expect(body('[](GUIDE.md)')).toContain('[](/docs/acme/guide)');
 	});
 });
