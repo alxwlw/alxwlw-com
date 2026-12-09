@@ -64,25 +64,49 @@ describe('docs maps', () => {
 	});
 
 	it.each([
-		['no first page', { pages: [page('A.md', 'a')] }, 'acme'],
-		['a second first page', { pages: [page('A.md', ''), page('B.md', '')] }, 'B.md'],
-		['a first page that is not first', { pages: [page('A.md', 'a'), page('B.md', '')] }, 'B.md'],
-		['a dotted slug', { pages: [page('A.md', ''), page('B.md', 'b.c')] }, 'B.md'],
+		['no first page', { pages: [page('A.md', 'a')] }, 'acme: acme: no first page (empty slug)'],
+		[
+			'a second first page',
+			{ pages: [page('A.md', ''), page('B.md', '')] },
+			'acme: B.md: empty slug on a page that is not first',
+		],
+		[
+			'a first page that is not first',
+			{ pages: [page('A.md', 'a'), page('B.md', '')] },
+			'acme: B.md: empty slug on a page that is not first',
+		],
+		[
+			'a dotted slug',
+			{ pages: [page('A.md', ''), page('B.md', 'b.c')] },
+			'acme: B.md: slug "b.c" is not lowercase letters, digits and hyphens',
+		],
 		[
 			'a repeated slug',
 			{ pages: [page('A.md', ''), page('B.md', 'b'), page('C.md', 'b')] },
-			'C.md',
+			'acme: C.md: slug "b" repeats in its list',
 		],
-		['a repeated file', { pages: [page('A.md', ''), page('A.md', 'b')] }, 'A.md'],
-		['a file above the repository', { pages: [page('A.md', ''), page('../B.md', 'b')] }, '../B.md'],
-		['an absolute file', { pages: [page('A.md', ''), page('/B.md', 'b')] }, '/B.md'],
+		[
+			'a repeated file',
+			{ pages: [page('A.md', ''), page('A.md', 'b')] },
+			'acme: A.md: file repeats in the map',
+		],
+		[
+			'a file above the repository',
+			{ pages: [page('A.md', ''), page('../B.md', 'b')] },
+			'acme: ../B.md: file climbs out of the repository',
+		],
+		[
+			'an absolute file',
+			{ pages: [page('A.md', ''), page('/B.md', 'b')] },
+			'acme: /B.md: file is absolute',
+		],
 		[
 			'a section named as a page',
 			{
 				pages: [page('A.md', ''), page('B.md', 'b')],
 				sections: [{ slug: 'b', title: 'B', pages: [page('C.md', 'c')] }],
 			},
-			'b',
+			'acme: b: section slug is also the slug of a top-level page',
 		],
 		[
 			'an empty slug in a section',
@@ -90,7 +114,7 @@ describe('docs maps', () => {
 				pages: [page('A.md', '')],
 				sections: [{ slug: 's', title: 'S', pages: [page('C.md', '')] }],
 			},
-			'C.md',
+			'acme: C.md: empty slug in a section',
 		],
 		[
 			'a bad slug of a section',
@@ -98,7 +122,7 @@ describe('docs maps', () => {
 				pages: [page('A.md', '')],
 				sections: [{ slug: 'Bad', title: 'S', pages: [page('C.md', 'c')] }],
 			},
-			'Bad',
+			'acme: Bad: slug "Bad" is not lowercase letters, digits and hyphens',
 		],
 		[
 			'a repeated slug in a section',
@@ -106,7 +130,7 @@ describe('docs maps', () => {
 				pages: [page('A.md', '')],
 				sections: [{ slug: 's', title: 'S', pages: [page('C.md', 'c'), page('D.md', 'c')] }],
 			},
-			'D.md',
+			'acme: D.md: slug "c" repeats in its list',
 		],
 		[
 			'a file repeated between a page and a section',
@@ -114,13 +138,10 @@ describe('docs maps', () => {
 				pages: [page('A.md', '')],
 				sections: [{ slug: 's', title: 'S', pages: [page('A.md', 'c')] }],
 			},
-			'A.md',
+			'acme: A.md: file repeats in the map',
 		],
-	])('names %s', (_name, docs, value) => {
-		const problems = mapProblems({ slug: 'acme', docs });
-		expect(problems).toHaveLength(1);
-		expect(problems[0]).toContain('acme');
-		expect(problems[0]).toContain(value);
+	])('names %s', (_name, docs, line) => {
+		expect(mapProblems({ slug: 'acme', docs })).toEqual([line]);
 	});
 
 	it('writes a problem as product, subject and rule, in that order', () => {
