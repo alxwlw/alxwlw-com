@@ -2,6 +2,7 @@
 	"version": 1,
 	"base": "main",
 	"push": "required",
+	"setup": "pnpm install --frozen-lockfile",
 	"projects": [{ "name": "site", "path": "." }],
 	"workspace": ["pnpm exec stack check", "pnpm build"],
 	"project": {

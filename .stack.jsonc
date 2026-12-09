@@ -1,0 +1,12 @@
+{
+	"$schema": "./node_modules/@alxwlw/stack/schema.json",
+	"profile": "node",
+	"with": [],
+	"exceptions": [
+		{
+			"catalog": "dev",
+			"name": "typescript",
+			"reason": "`next build` type-checks through the TypeScript JS API, which the 7.x line of the canon pin does not ship, so the build stops at \"Running TypeScript\"; the pin stays on the 6.x line (`tsc` of 6.x also runs `typecheck`)",
+		},
+	],
+}

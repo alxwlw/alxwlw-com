@@ -1,0 +1,181 @@
+import type { TerminalLine } from '../components/terminal-block';
+
+export type ProductVisual =
+	| {
+			kind: 'screenshot';
+			src: string;
+			width: number;
+			height: number;
+			alt: string;
+			focus: 'top' | 'bottom';
+	  }
+	| { kind: 'terminal'; lines: readonly TerminalLine[] };
+
+export interface ProductPart {
+	name: string;
+	summary: string;
+	href: string;
+}
+
+export interface Product {
+	slug: string;
+	name: string;
+	/** `owner/name` on GitHub. */
+	repo: string;
+	branch: string;
+	/** The line on the card. */
+	tagline: string;
+	/** The lead paragraph of the product page. */
+	lede: string;
+	tags: readonly string[];
+	/** Added after the tags on the product page. */
+	note?: string;
+	visual: ProductVisual;
+	parts?: { prompt: string; items: readonly ProductPart[] };
+	install: readonly TerminalLine[];
+	legal?: string;
+}
+
+const command = (text: string): TerminalLine => ({ kind: 'command', text });
+const comment = (text: string): TerminalLine => ({ kind: 'comment', text });
+
+const STACK_INSTALL = [
+	command('pnpm add -D @alxwlw/stack'),
+	command('npx stack init --profile node'),
+	command('npx stack sync'),
+] as const;
+
+const WF_SYNC_INSTALL = [
+	command('cp .env.example .env'),
+	command('cp config.example.yaml config.yaml'),
+	comment('# config.yaml: keep the connectors you use, fill in wallet addresses'),
+	command('docker compose run --rm wf-sync check'),
+	command('docker compose run --rm wf-sync dry-run'),
+	command('docker compose up -d'),
+] as const;
+
+function bridgePart(name: string, summary: string): ProductPart {
+	return {
+		name,
+		summary,
+		href: `https://github.com/alxwlw/plane-bridge/tree/main/apps/${name}#readme`,
+	};
+}
+
+export const PRODUCTS: readonly Product[] = [
+	{
+		slug: 'cc-switch-web',
+		name: 'cc-switch-web',
+		repo: 'alxwlw/cc-switch-web',
+		branch: 'main',
+		tagline:
+			'The cc-switch console for servers without a desktop: manage coding-agent providers, MCP servers and skills from a browser.',
+		lede: 'The cc-switch console for servers without a desktop: manage the providers, MCP servers and skills of Claude Code, Codex, Gemini CLI and other coding agents from your browser.',
+		tags: ['MIT', 'self-hosted'],
+		visual: {
+			kind: 'screenshot',
+			src: '/projects/cc-switch-web.png',
+			width: 1440,
+			height: 900,
+			alt: 'The cc-switch-web console, Claude Code providers',
+			focus: 'top',
+		},
+		install: [
+			comment('# On the server, as the user your agents run as:'),
+			command(
+				'curl -fsSL https://github.com/alxwlw/cc-switch-web/releases/latest/download/install.sh | bash',
+			),
+			comment('# On your laptop:'),
+			command('ssh -L 18766:localhost:18766 you@your-server'),
+			comment('# then open http://localhost:18766'),
+		],
+	},
+	{
+		slug: 'stack',
+		name: 'stack',
+		repo: 'alxwlw/stack',
+		branch: 'main',
+		tagline: 'Toolchain canon: pinned versions, lint and tsconfig presets, a sync CLI.',
+		lede: 'Toolchain canon for a family of repositories: one source of truth for lint/format config, tsconfig presets, CI workflows, moon task definitions and pinned dependency versions, kept in sync by a small CLI instead of copy-pasted by hand.',
+		tags: ['MIT', 'CLI'],
+		visual: { kind: 'terminal', lines: STACK_INSTALL },
+		install: STACK_INSTALL,
+	},
+	{
+		slug: 'wf-sync',
+		name: 'wf-sync',
+		repo: 'alxwlw/wf-sync',
+		branch: 'main',
+		tagline: 'Syncs exchanges, wallets and Monobank into self-hosted Wealthfolio.',
+		lede: 'A Bun service that syncs crypto exchanges (Binance, OKX, Kraken, WhiteBIT), EVM and Solana wallets and Monobank into a self-hosted Wealthfolio, with plugins for any other source.',
+		tags: ['MIT', 'Bun'],
+		visual: { kind: 'terminal', lines: WF_SYNC_INSTALL.filter((line) => line.kind !== 'comment') },
+		install: WF_SYNC_INSTALL,
+	},
+	{
+		slug: 'plane-bridge',
+		name: 'plane-bridge',
+		repo: 'alxwlw/plane-bridge',
+		branch: 'main',
+		tagline:
+			'Self-hosted integrations for Plane: GitHub, Vercel, Dokploy and Grafana hooks, Discord, Miro and a task graph.',
+		lede: 'Self-hosted integrations that connect a Plane workspace to GitHub, Grafana, Discord and Miro.',
+		tags: ['MIT', 'self-hosted'],
+		note: 'Plane Cloud and Commercial Edition',
+		visual: {
+			kind: 'screenshot',
+			src: '/projects/plane-bridge.png',
+			width: 610,
+			height: 810,
+			alt: 'A Plane work item whose activity shows the plane-hooks bot moving it to In Progress and to Done',
+			focus: 'bottom',
+		},
+		parts: {
+			prompt: 'ls apps/',
+			items: [
+				bridgePart(
+					'plane-hooks',
+					'Moves a work item along by the facts of its pull requests and deploys. Opens incidents from Grafana alerts.',
+				),
+				bridgePart(
+					'plane-discord',
+					'Sends Plane events to Discord channels and DMs. Turns a Discord message into a work item.',
+				),
+				bridgePart(
+					'plane-miro',
+					'Turns the stickers of a Miro board into Plane work items, with a card next to each one.',
+				),
+				bridgePart(
+					'plane-graph',
+					'Draws the order the work can be done in: work items joined by "blocks" in waves.',
+				),
+				bridgePart(
+					'plane-mcp',
+					'Gives an agent its Plane work items over MCP: projects, open items, one item with its comments.',
+				),
+			],
+		},
+		install: [
+			comment('# 1. register the app in Plane'),
+			comment('# 2. write tenants.json'),
+			comment('# 3. set the environment variables'),
+			comment('# 4. run the image'),
+			command('docker run ghcr.io/alxwlw/plane-hooks:0.1'),
+		],
+		legal:
+			'plane-bridge is a community project. It is not affiliated with, endorsed by or supported by Plane Software, Inc.',
+	},
+];
+
+export function getProduct(slug: string): Product | undefined {
+	return PRODUCTS.find((product) => product.slug === slug);
+}
+
+export function repoUrl(product: Product): string {
+	return `https://github.com/${product.repo}`;
+}
+
+/** The "get started" target of a product: its README for now. */
+export function getStartedHref(product: Product): string {
+	return `${repoUrl(product)}#readme`;
+}
