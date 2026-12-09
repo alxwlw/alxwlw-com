@@ -46,10 +46,11 @@ const ACME: DocsProduct = {
 };
 const FILES: Record<string, string> = {
 	'README.md':
-		'# Acme\n\n![Shot](docs/images/shot.png)\n\nSee the [guide](GUIDE.md) and the [kit](packages/kit).\n',
+		'# Acme\n\n![Shot](docs/images/shot.png)\n\nSee the [guide](GUIDE.md) and the [kit](packages/kit) and the [licence](LICENSE).\n',
 	'GUIDE.md': '# Guide\n\nText.\n',
 	'packages/kit/README.md': '# @acme/kit\n\n![Shot](../../docs/images/shot.png)\n',
 	'docs/images/shot.png': 'png-bytes',
+	LICENSE: 'text',
 };
 
 const made: string[] = [];
@@ -200,6 +201,12 @@ it('writes the pages, the menus and one copy of an image two pages share', () =>
 	expect(front(at('packages/kit.md'))).toEqual({ title: '@acme/kit' });
 	expect(readFileSync(at('index.md'), 'utf8')).toContain('](/docs/acme/guide)');
 	expect(readFileSync(at('index.md'), 'utf8')).toContain('](/docs/acme/packages/kit)');
+	expect(readFileSync(at('index.md'), 'utf8')).toContain(
+		'](/docs-assets/acme/docs/images/shot.png)',
+	);
+	expect(readFileSync(at('index.md'), 'utf8')).toContain(
+		'](https://github.com/acme/widgets/blob/abc1234def/LICENSE)',
+	);
 	expect(existsSync(at('guide.md'))).toBe(true);
 	expect(json(at('meta.json'))).toEqual({
 		title: 'acme',
