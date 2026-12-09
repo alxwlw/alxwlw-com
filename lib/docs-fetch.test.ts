@@ -23,10 +23,11 @@ import {
 	writeDocsIndex,
 	writeProductDocs,
 } from './docs-fetch';
+import { DocsError, type DocsErrorKind } from './docs-transform';
 
 const ACME: DocsProduct = {
 	slug: 'acme',
-	name: 'acme',
+	name: 'Acme Widgets',
 	tagline: 'Widgets for tests.',
 	repo: 'acme/widgets',
 	branch: 'main',
@@ -78,6 +79,22 @@ const front = (path: string): unknown => {
 };
 const json = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 
+/** What `run` throws; a run that throws nothing yields an error that fails the checks below. */
+function thrownBy(run: () => unknown): unknown {
+	try {
+		run();
+	} catch (error) {
+		return error;
+	}
+	return new Error('nothing was thrown');
+}
+/** The thrown value itself is a DocsError of the kind with the whole message, not just a message that matches. */
+function expectDocsError(run: () => unknown, kind: DocsErrorKind, message: string): void {
+	const error = thrownBy(run);
+	expect(error).toBeInstanceOf(DocsError);
+	expect(error).toMatchObject({ kind, message });
+}
+
 afterEach(() => {
 	for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
@@ -114,22 +131,28 @@ it('falls back to the branch when git cannot name the commit of a local clone', 
 
 it('fails with source-missing for an empty variable and never calls git', () => {
 	const git = vi.fn();
-	expect(() => openSource(ACME, { DOCS_SOURCE_ACME: '' }, git)).toThrow(
+	expectDocsError(
+		() => openSource(ACME, { DOCS_SOURCE_ACME: '' }, git),
+		'source-missing',
 		'DOCS_SOURCE_ACME: source-missing: the variable is empty',
 	);
 	expect(git).not.toHaveBeenCalled();
 });
 
 it('fails with source-missing and the name of the variable', () => {
-	expect(() => openSource(ACME, { DOCS_SOURCE_ACME: '/no/such/dir' }, vi.fn())).toThrow(
+	expectDocsError(
+		() => openSource(ACME, { DOCS_SOURCE_ACME: '/no/such/dir' }, vi.fn()),
+		'source-missing',
 		'DOCS_SOURCE_ACME: source-missing: /no/such/dir',
 	);
 });
 
 it('fails with source-missing when the variable names a file', () => {
 	const file = join(repo(FILES), 'GUIDE.md');
-	expect(() => openSource(ACME, { DOCS_SOURCE_ACME: file }, vi.fn())).toThrow(
-		'DOCS_SOURCE_ACME: source-missing',
+	expectDocsError(
+		() => openSource(ACME, { DOCS_SOURCE_ACME: file }, vi.fn()),
+		'source-missing',
+		`DOCS_SOURCE_ACME: source-missing: ${file}`,
 	);
 });
 
@@ -169,7 +192,9 @@ it('fails with fetch-failed, the last line of git and no clone left', () => {
 		dir = args.at(-1)!;
 		return { code: 128, stdout: '', stderr: 'Cloning…\nfatal: repository not found\n\n' };
 	};
-	expect(() => openSource(ACME, {}, git)).toThrow(
+	expectDocsError(
+		() => openSource(ACME, {}, git),
+		'fetch-failed',
 		'acme/widgets: fetch-failed: fatal: repository not found',
 	);
 	expect(dir).not.toBe('');
@@ -185,10 +210,38 @@ it('fails with fetch-failed and no clone left when the commit of the clone is un
 		}
 		return { code: 1, stdout: '', stderr: 'fatal: bad revision' };
 	};
-	expect(() => openSource(ACME, {}, git)).toThrow(
+	expectDocsError(
+		() => openSource(ACME, {}, git),
+		'fetch-failed',
 		'acme/widgets: fetch-failed: fatal: bad revision',
 	);
 	expect(existsSync(dir)).toBe(false);
+});
+
+it('fails with fetch-failed when git names a commit but exits non-zero', () => {
+	const git: Git = (args) =>
+		args[0] === 'clone'
+			? { code: 0, stdout: '', stderr: '' }
+			: { code: 1, stdout: 'abc1234def\n', stderr: 'fatal: bad object HEAD' };
+	expectDocsError(
+		() => openSource(ACME, {}, git),
+		'fetch-failed',
+		'acme/widgets: fetch-failed: fatal: bad object HEAD',
+	);
+});
+
+it('fails with fetch-failed and the reason when git cannot be run at all', () => {
+	// An empty directory as the only place to look for programs: `git` is not found.
+	vi.stubEnv('PATH', temp());
+	try {
+		expectDocsError(
+			() => openSource(ACME, {}),
+			'fetch-failed',
+			'acme/widgets: fetch-failed: spawnSync git ENOENT',
+		);
+	} finally {
+		vi.unstubAllEnvs();
+	}
 });
 
 it('writes the pages, the menus and one copy of an image two pages share', () => {
@@ -210,7 +263,7 @@ it('writes the pages, the menus and one copy of an image two pages share', () =>
 	);
 	expect(existsSync(at('guide.md'))).toBe(true);
 	expect(json(at('meta.json'))).toEqual({
-		title: 'acme',
+		title: 'Acme Widgets',
 		description: 'Widgets for tests.',
 		root: true,
 		pages: ['index', 'guide', '---Packages---', '...packages'],
@@ -255,27 +308,35 @@ it('writes a product without sections as a flat menu', () => {
 
 it('fails with missing-file for a map file that is gone or is a symbolic link', () => {
 	const { 'GUIDE.md': _gone, ...rest } = FILES;
-	expect(() => writeProductDocs(ACME, { dir: repo(rest), ref: 'main' }, out())).toThrow(
-		'GUIDE.md: missing-file',
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir: repo(rest), ref: 'main' }, out()),
+		'missing-file',
+		'GUIDE.md: missing-file: not a regular file in the source',
 	);
 	const dir = repo(rest);
 	symlinkSync(join(dir, 'README.md'), join(dir, 'GUIDE.md'));
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, out())).toThrow(
-		'GUIDE.md: missing-file',
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'missing-file',
+		'GUIDE.md: missing-file: not a regular file in the source',
 	);
 });
 
 it('fails with missing-file for a map file that is a directory', () => {
 	const { 'GUIDE.md': _gone, ...rest } = FILES;
 	const dir = repo({ ...rest, 'GUIDE.md/x': 'x' });
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, out())).toThrow(
-		'GUIDE.md: missing-file',
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'missing-file',
+		'GUIDE.md: missing-file: not a regular file in the source',
 	);
 });
 
 it('lets an error of the transform through', () => {
 	const dir = repo({ ...FILES, 'GUIDE.md': '# Guide\n\n[x](./nope.md)\n' });
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, out())).toThrow(
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'broken-link',
 		'GUIDE.md:3: broken-link: ./nope.md',
 	);
 });
@@ -283,7 +344,11 @@ it('lets an error of the transform through', () => {
 it('writes nothing of a product whose page fails', () => {
 	const target = out();
 	const dir = repo({ ...FILES, 'GUIDE.md': '# Guide\n\n[x](./nope.md)\n' });
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, target)).toThrow('broken-link');
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, target),
+		'broken-link',
+		'GUIDE.md:3: broken-link: ./nope.md',
+	);
 	expect(existsSync(target.contentDir)).toBe(false);
 	expect(existsSync(target.assetsDir)).toBe(false);
 });
@@ -292,7 +357,9 @@ it('treats a symbolic link in the source as a missing path for the transform', (
 	const dir = repo(FILES);
 	symlinkSync(join(dir, 'GUIDE.md'), join(dir, 'LINKED.md'));
 	writeFileSync(join(dir, 'GUIDE.md'), '# Guide\n\n[x](LINKED.md)\n');
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, out())).toThrow(
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'broken-link',
 		'GUIDE.md:3: broken-link: LINKED.md',
 	);
 });
@@ -302,8 +369,10 @@ it('reads a symbolic link in a directory of an image path as a missing path', ()
 	const dir = repo({ ...FILES, 'README.md': '# Acme\n\n![x](linked/shot.png)\n' });
 	symlinkSync(outside, join(dir, 'linked'));
 	const target = out();
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, target)).toThrow(
-		'README.md:3: missing-image',
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, target),
+		'missing-image',
+		'README.md:3: missing-image: linked/shot.png',
 	);
 	expect(existsSync(join(target.assetsDir, 'acme/linked'))).toBe(false);
 });
@@ -314,8 +383,10 @@ it('reads a map file under a linked directory as missing', () => {
 	const dir = repo({ ...rest, 'README.md': '# Acme\n\nText.\n' });
 	symlinkSync(outside, join(dir, 'packages'));
 	const target = out();
-	expect(() => writeProductDocs(ACME, { dir, ref: 'main' }, target)).toThrow(
-		'packages/kit/README.md: missing-file',
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, target),
+		'missing-file',
+		'packages/kit/README.md: missing-file: not a regular file in the source',
 	);
 	expect(existsSync(target.contentDir)).toBe(false);
 });

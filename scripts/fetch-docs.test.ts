@@ -183,8 +183,8 @@ it('exits 1 for an image that is a script and leaves no file of it under the ass
 	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
 });
 
-/** A `git` that clones a fixed directory and names a fixed commit; and a TMPDIR to look into afterwards. */
-function fakeGit(fixture: Record<string, string>) {
+/** A `git` that clones a fixed directory (or, with `cloneStderr`, fails to with exit 128) and names a fixed commit; and a TMPDIR to look into afterwards. */
+function fakeGit(fixture: Record<string, string>, cloneStderr?: string) {
 	const bin = mkdtempSync(join(tmpdir(), 'fetch-docs-bin-'));
 	const files = mkdtempSync(join(tmpdir(), 'fetch-docs-files-'));
 	const scratch = mkdtempSync(join(tmpdir(), 'fetch-docs-tmp-'));
@@ -198,6 +198,7 @@ function fakeGit(fixture: Record<string, string>) {
 		[
 			'#!/bin/sh',
 			'if [ "$1" = clone ]; then',
+			...(cloneStderr === undefined ? [] : [`  printf '%s\\n' '${cloneStderr}' >&2`, '  exit 128']),
 			'  for last; do :; done',
 			`  cp -R "${files}"/. "$last"`,
 			'  exit 0',
@@ -230,5 +231,16 @@ it('removes the temporary clone of a product that fails', () => {
 	const result = run(cwd, env);
 	expect(result.code).toBe(1);
 	expect(result.stderr).toContain('docs error: cc-switch-web: README.md:3: broken-link');
+	expect(readdirSync(scratch)).toEqual([]);
+});
+
+it('exits 1 with the last line of git when a clone fails, and removes the temporary clone', () => {
+	const { env, scratch } = fakeGit({}, 'Cloning into a directory...\nfatal: repository not found');
+	const result = run(cwd, env);
+	expect(result.code).toBe(1);
+	expect(result.stderr.trim()).toBe(
+		'docs error: cc-switch-web: alxwlw/cc-switch-web: fetch-failed: fatal: repository not found',
+	);
+	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
 	expect(readdirSync(scratch)).toEqual([]);
 });
