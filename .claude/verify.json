@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"base": "main",
+	"push": "required",
+	"projects": [{ "name": "site", "path": "." }],
+	"workspace": ["pnpm exec stack check", "pnpm build"],
+	"project": {
+		"lint": "pnpm lint",
+		"format": "pnpm format:check",
+		"typecheck": "pnpm typecheck",
+		"test": "pnpm test"
+	}
+}
