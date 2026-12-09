@@ -28,3 +28,12 @@ jobs:
       - name: gitleaks over the whole history
         run: gitleaks git --redact --no-banner .
       - run: proto run actionlint -- -color
+  docs-check:
+    uses: ./.github/workflows/docs-check.yml
+    with:
+      product: stack
+      docs-repository: alxwlw/stack
+      docs-ref: main
+      site-ref: ${{ github.sha }}
+    secrets:
+      EXPORT_CHECK_DENYLIST: ${{ secrets.EXPORT_CHECK_DENYLIST }}
