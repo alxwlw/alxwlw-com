@@ -6,7 +6,7 @@ A static site: Next.js with [Fumadocs](https://fumadocs.dev), exported to plain 
 
 ## Layout of the repository
 
-- `app/` holds the routes: `(site)/` for the pages inside the shared header and footer (the home page, `/about`, `/projects`, `/blog`), `docs/` for the docs pages (`/docs` and `/docs/<slug>/…`) in the Fumadocs layout, `search.json/` for the static search index of the docs, `not-found.tsx` for the 404 page, `rss.xml/` for the feed.
+- `app/` holds the routes: `(site)/` for the pages inside the shared header and footer (the home page, `/about`, `/projects`, `/blog`, `/docs`), `docs/` for the docs pages `/docs/<slug>/…` in the Fumadocs layout, `search.json/` for the static search index of the docs, `not-found.tsx` for the 404 page, `rss.xml/` for the feed.
 - `components/` holds what the pages render; a route file only calls a component.
 - `lib/` holds the data and the logic behind the pages (`products.ts`, the blog and feed code, the docs fetch and transform, the checks of the export) with their tests.
 - `content/blog/` holds the blog posts.
@@ -33,7 +33,7 @@ A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name
 
 The pages `/docs/<slug>/…` are built from the product repositories, by the `docs` map of the product in `lib/products.ts`. No page text lives in this repository: `content/docs/` and `public/docs-assets/` are written by the build and are not in git.
 
-`pnpm docs:fetch` clones each product (`repo` at `branch`, depth 1, over https, no token) and writes its pages. `pnpm build` runs it first, so a build needs the network. Each product prints `docs ok: <slug> pages=<n> images=<n> ref=<7 characters of the commit>`; a source taken from a directory adds ` local`. The build also writes the search index `/search.json`, and the export check fails when the index lacks the address of a docs page.
+`pnpm docs:fetch` clones each product (`repo` at `branch`, depth 1, over https, no token) and writes its pages. `pnpm build` runs it first, so a build needs the network. Each product prints `docs ok: <slug> pages=<n> images=<n> ref=<7 characters of the commit>`; a source taken from a directory adds ` local`, and when that directory is not a git checkout the 7 characters are those of the branch name. The build also writes the search index `/search.json`, and the export check fails when the index lacks the address of a docs page.
 
 To build the site with the docs of a product from a local directory, name the directory in `DOCS_SOURCE_<SLUG>`, with the slug in upper case and `-` as `_` (`DOCS_SOURCE_PLANE_BRIDGE` for `plane-bridge`):
 
@@ -50,7 +50,7 @@ What the transform does to each file of the map:
 - An image of the repository is copied to `public/docs-assets/<slug>/…` and linked from there.
 - Badges (images from `img.shields.io` or ending in `/badge.svg`), a link that holds only badges, and HTML comments are dropped.
 
-What stops the build, with the line `docs error: <slug>: <file>:<line>: <kind>: <detail>`:
+What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detail>`, where `<where>` is `<file>:<line>` for `broken-link`, `outside-repo`, `missing-image`, `unsupported-html` and `unsupported-reference`, the file for `missing-title` and `missing-file`, `owner/name` for `fetch-failed`, and the variable name for `source-missing`:
 
 - `broken-link`: a link to a path that is not in the repository, or an empty link.
 - `outside-repo`: a link that leaves the repository with `..`.
@@ -61,7 +61,7 @@ What stops the build, with the line `docs error: <slug>: <file>:<line>: <kind>: 
 - `missing-file`: a file of the map that is not in the repository.
 - `fetch-failed` and `source-missing`: the clone failed, or the directory of `DOCS_SOURCE_<SLUG>` is not usable.
 
-A failing product leaves no pages behind.
+A variable `DOCS_SOURCE_…` that names no product stops the build with `docs error: <name>: no such product`. A failing product leaves no pages behind.
 
 A product repository checks its own docs in a pull request with the reusable workflow, which builds this site with the docs of the checkout (the other products come from GitHub):
 
