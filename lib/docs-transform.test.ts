@@ -381,4 +381,27 @@ describe('docs transform', () => {
 		expect(result).toContain('A.');
 		expect(result).toContain('B.');
 	});
+
+	it.each(['<!--> keep me -->', '<!---> keep me -->', '<!-- a --!> keep me -->'])(
+		'fails with unsupported-html for %s, which a browser shows as text',
+		(markdown) => {
+			expect(() => body(markdown)).toThrow(`README.md:3: unsupported-html: ${markdown}`);
+		},
+	);
+
+	it('reads the comments of a very long block quickly', () => {
+		const timed = (markdown: string) => {
+			const start = performance.now();
+			try {
+				body(markdown);
+			} catch {
+				// unsupported-html is the answer for an unterminated comment
+			}
+			return performance.now() - start;
+		};
+		expect(timed('<!--'.repeat(100_000))).toBeLessThan(500);
+		expect(timed('<!-- a -->'.repeat(100_000))).toBeLessThan(500);
+		expect(() => body('<!--'.repeat(100_000))).toThrow('README.md:3: unsupported-html: <!--<!--');
+		expect(body('A.\n\n' + '<!-- a -->'.repeat(100_000) + '\n\nB.')).toMatch(/A\.\s+B\./);
+	});
 });

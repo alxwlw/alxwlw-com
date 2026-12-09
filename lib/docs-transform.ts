@@ -63,7 +63,6 @@ export function assetUrl(product: string, repoPath: string): string {
 }
 
 const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-const COMMENT = /<!--[\s\S]*?-->/g;
 const HTML_DETAIL = 40;
 
 /** The only files that become docs assets are raster images: `<non-empty stem>.<extension>` with an allowed extension, and no `?` or `#` anywhere in the path. */
@@ -71,9 +70,25 @@ const IMAGE_NAME = /^[^/]+\.(png|jpg|jpeg|gif|webp|avif)$/i;
 const isImagePath = (path: string) =>
 	!/[?#]/.test(path) && IMAGE_NAME.test(path.slice(path.lastIndexOf('/') + 1));
 
-/** An html node that is comments and whitespace alone: one comment, or several set apart by blanks or breaks. */
-const isCommentsOnly = (html: string) =>
-	html.trimStart().startsWith('<!--') && html.replace(COMMENT, '').trim() === '';
+/**
+ * An html node that is comments and whitespace alone: one comment, or several set apart by blanks or
+ * breaks. One forward pass, no backtracking pattern, so that an unterminated `<!--` repeated many times costs
+ * no more than its length. A comment a browser does not end the way `-->` suggests (`<!-->`, `<!--->`, a
+ * `--!>` inside) is no comment here: its text would show.
+ */
+function isCommentsOnly(html: string): boolean {
+	let at = 0;
+	for (;;) {
+		while (at < html.length && /\s/.test(html.charAt(at))) at++;
+		if (at === html.length) return true;
+		if (!html.startsWith('<!--', at)) return false;
+		at += 4;
+		if (html.startsWith('>', at) || html.startsWith('->', at)) return false;
+		const end = html.indexOf('-->', at);
+		if (end === -1 || html.slice(at, end).includes('--!>')) return false;
+		at = end + 3;
+	}
+}
 
 /** A target with a scheme or `//`: not a path of the repository. */
 const isAbsolute = (url: string) => SCHEME.test(url) || url.startsWith('//');
