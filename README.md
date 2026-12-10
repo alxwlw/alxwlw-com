@@ -10,6 +10,7 @@ A static site: Next.js with [Fumadocs](https://fumadocs.dev), exported to plain 
 - `components/` holds what the pages render; a route file only calls a component.
 - `lib/` holds the data and the logic behind the pages (`products.ts`, the blog and feed code, the docs fetch and transform, the checks of the export) with their tests.
 - `content/blog/` holds the blog posts.
+- `worker/` holds the script of the Cloudflare Worker (`/ingest/*` goes to PostHog); `wrangler.json` configures the worker and its static files.
 - `scripts/check-export.mts` checks the built site; `scripts/fetch-docs.mts` loads the docs of the products before the build.
 - `.github/workflows/docs-check.yml` is the reusable workflow with which a product repository builds this site with its own docs.
 
@@ -92,6 +93,14 @@ The text of the post.
 ```
 
 A post with `draft: true` is left out of the list, the feed and the export. The blog may be empty: the page then says so, and the feed has no items.
+
+## Deploy
+
+The site is a Cloudflare Worker with static files (`wrangler.json`): `out/` is served as files, and the script in `worker/index.ts` runs only for `/ingest/*`, which it passes on to PostHog. Workers Builds deploys on a push to `main`: `pnpm build`, then `wrangler deploy`. To run it locally:
+
+```sh
+pnpm build && pnpm exec wrangler dev
+```
 
 ## License
 

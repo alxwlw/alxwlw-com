@@ -50,6 +50,7 @@
 		"typescript": "catalog:dev",
 		"unified": "11.0.5",
 		"unist-util-visit": "5.2.0",
-		"vitest": "catalog:dev"
+		"vitest": "catalog:dev",
+		"wrangler": "4.171.1"
 	}
 }
