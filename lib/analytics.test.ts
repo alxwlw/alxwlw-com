@@ -13,6 +13,8 @@ const posthog = vi.hoisted(() => ({
 
 vi.mock('posthog-js', () => ({ default: posthog }));
 
+const PHC = 'phc_test';
+
 async function load() {
 	vi.resetModules();
 	return import('@/lib/analytics');
@@ -111,5 +113,42 @@ describe('analytics', () => {
 		declineCookies();
 		expect(posthog.identify).not.toHaveBeenCalled();
 		expect(posthog.capture).not.toHaveBeenCalled();
+	});
+
+	describe('shouldAskConsent', () => {
+		it('does not ask without a key', async () => {
+			const { shouldAskConsent } = await load();
+			// Reaches the key of the build, which is empty here.
+			expect(shouldAskConsent()).toBe(false);
+			expect(posthog.init).not.toHaveBeenCalled();
+		});
+
+		it('asks while the answer is pending', async () => {
+			const { shouldAskConsent } = await load();
+			posthog.__loaded = true;
+			posthog.get_explicit_consent_status.mockReturnValue('pending');
+			expect(shouldAskConsent(PHC)).toBe(true);
+		});
+
+		it.each(['granted', 'denied'] as const)('does not ask after %s', async (status) => {
+			const { shouldAskConsent } = await load();
+			posthog.__loaded = true;
+			posthog.get_explicit_consent_status.mockReturnValue(status);
+			expect(shouldAskConsent(PHC)).toBe(false);
+		});
+
+		it('starts analytics on the way, once', async () => {
+			const { shouldAskConsent } = await load();
+			posthog.get_explicit_consent_status.mockReturnValue('pending');
+			expect(shouldAskConsent(PHC)).toBe(true);
+			expect(shouldAskConsent(PHC)).toBe(true);
+			expect(posthog.init).toHaveBeenCalledTimes(1);
+		});
+
+		it('does not ask without a key even when the answer would be pending', async () => {
+			const { shouldAskConsent } = await load();
+			posthog.get_explicit_consent_status.mockReturnValue('pending');
+			expect(shouldAskConsent('')).toBe(false);
+		});
 	});
 });

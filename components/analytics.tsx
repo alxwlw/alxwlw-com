@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { acceptCookies, consent, declineCookies, startAnalytics } from '@/lib/analytics';
+import { acceptCookies, declineCookies, shouldAskConsent } from '@/lib/analytics';
 
 import { CookieBanner } from './cookie-banner';
 
@@ -12,7 +12,7 @@ export function Analytics() {
 	const [asking, setAsking] = useState(false);
 
 	useEffect(() => {
-		if (startAnalytics() && consent() === 'pending') setAsking(true);
+		if (shouldAskConsent()) setAsking(true);
 	}, []);
 
 	if (!asking) return null;

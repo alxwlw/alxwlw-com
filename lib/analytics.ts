@@ -46,6 +46,11 @@ export function consent(): Consent | null {
 	return posthog.get_explicit_consent_status();
 }
 
+/** Starts analytics and says whether the banner has to ask: only when it runs and the visitor has not answered. */
+export function shouldAskConsent(key: string = ANALYTICS_KEY): boolean {
+	return startAnalytics(key) && consent() === 'pending';
+}
+
 export function acceptCookies(): void {
 	posthog.opt_in_capturing({ captureEventName: false });
 }
