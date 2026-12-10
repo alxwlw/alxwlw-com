@@ -94,6 +94,14 @@ The text of the post.
 
 A post with `draft: true` is left out of the list, the feed and the export. The blog may be empty: the page then says so, and the feed has no items.
 
+## Analytics
+
+The site counts page views and page leaves in PostHog (EU), nothing else: no autocapture, no recordings, no accounts. The browser sends them to `/ingest` on the same domain, and the worker passes them on.
+
+Analytics are off without the build variable `NEXT_PUBLIC_POSTHOG_KEY` (the project key): posthog-js does not start, there is no cookie banner and the site runs as before. Set it for the build, for example `NEXT_PUBLIC_POSTHOG_KEY=phc_... pnpm build`.
+
+Before a visitor answers the cookie banner the browser stores nothing; PostHog tells the visits of one day apart by a hash it computes itself. A decline keeps only the answer in `localStorage`. An accept adds a PostHog cookie. The page [`/privacy`](/privacy) says it in full.
+
 ## Deploy
 
 The site is a Cloudflare Worker with static files (`wrangler.json`): `out/` is served as files, and the script in `worker/index.ts` runs only for `/ingest/*`, which it passes on to PostHog. Workers Builds deploys on a push to `main`: `pnpm build`, then `wrangler deploy`. To run it locally:
