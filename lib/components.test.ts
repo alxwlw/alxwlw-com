@@ -115,9 +115,17 @@ describe('Footer', () => {
 			expect(withIt).toContain('href="https://bsky.example/alxwlw"');
 			expect(withIt).toContain('>bluesky<');
 			expect(withIt).not.toContain('noreferrer');
+			expect(withIt.indexOf('>bluesky<')).toBeLessThan(withIt.indexOf('href="/privacy"'));
 		} finally {
 			SITE.bluesky = before;
 		}
+	});
+
+	it('links the privacy page last, before the copyright', () => {
+		const html = renderToStaticMarkup(createElement(Footer));
+		expect(html).toContain('<a href="/privacy">privacy</a>');
+		expect(html.indexOf(`href="${SITE.github}"`)).toBeLessThan(html.indexOf('href="/privacy"'));
+		expect(html.indexOf('href="/privacy"')).toBeLessThan(html.indexOf('© alxwlw'));
 	});
 });
 

@@ -534,6 +534,17 @@ a.site-more:hover {
 	font: 14px/1.5 var(--font-mono);
 }
 
+/* Privacy: the same running text as about; the section headings sit closer to the text below them. */
+.site-privacy p {
+	max-width: 62ch;
+	margin: 0 0 18px;
+}
+.site-privacy h2 {
+	margin: 34px 0 10px;
+	font-size: 17px;
+	line-height: 1.3;
+}
+
 .site-notfound p {
 	margin: 0 0 22px;
 }
