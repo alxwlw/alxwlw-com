@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ButtonLink } from '@/components/button-link';
 import { ProductVisual } from '@/components/product-visual';
 import { Prompt } from '@/components/prompt';
@@ -19,7 +21,7 @@ export function ProductPage({ product }: { product: Product }) {
 					<h1>{product.name}</h1>
 					<p className="site-sub">{product.lede}</p>
 					<div className="site-cta">
-						<ButtonLink href={getStartedHref(product)} variant="primary" external>
+						<ButtonLink href={getStartedHref(product)} variant="primary">
 							get started
 						</ButtonLink>
 						<ButtonLink href={repoUrl(product)} variant="ghost" external>
@@ -38,9 +40,9 @@ export function ProductPage({ product }: { product: Product }) {
 							<article key={part.name} className="site-card site-part">
 								<div className="site-card-body">
 									<h3>
-										<a href={part.href} className="site-card-link">
+										<Link href={part.href} className="site-card-link">
 											{part.name}
-										</a>
+										</Link>
 									</h3>
 									<p>{part.summary}</p>
 									<div className="site-tags">

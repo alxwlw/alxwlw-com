@@ -1,0 +1,62 @@
+name: docs-check
+
+# Builds this site with the docs of one product taken from a checkout instead of the product's main branch.
+# A product repository calls it on a pull request that touches its docs: a broken link, or a file that left
+# the docs map, fails in the pull request that caused it.
+on:
+  workflow_call:
+    inputs:
+      product:
+        description: slug of the product in lib/products.ts
+        required: true
+        type: string
+      docs-repository:
+        description: owner/name of the repository the docs come from; the calling repository when empty
+        type: string
+        default: ''
+      docs-ref:
+        description: commit, branch or tag of that repository; the calling commit when empty
+        type: string
+        default: ''
+      site-ref:
+        description: commit, branch or tag of this site
+        type: string
+        default: main
+    secrets:
+      EXPORT_CHECK_DENYLIST:
+        description: extra forbidden words for the export check; without it only the built-in patterns run
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the docs of the product
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.docs-repository || github.repository }}
+          ref: ${{ inputs.docs-ref || github.sha }}
+          path: product
+          persist-credentials: false
+      # The next checkout cleans the workspace, and a product inside the site would be type-checked by its build.
+      - name: Move them out of the workspace
+        run: mv product "$RUNNER_TEMP/product"
+      - name: Check out the site
+        uses: actions/checkout@v7
+        with:
+          repository: alxwlw/alxwlw-com
+          ref: ${{ inputs.site-ref }}
+          persist-credentials: false
+      - uses: alxwlw/stack/.github/actions/setup@v1
+      - name: Build the site with these docs
+        env:
+          PRODUCT: ${{ inputs.product }}
+          EXPORT_CHECK_DENYLIST: ${{ secrets.EXPORT_CHECK_DENYLIST }}
+        run: |
+          name="DOCS_SOURCE_$(printf '%s' "$PRODUCT" | tr 'a-z-' 'A-Z_')"
+          export "$name=$RUNNER_TEMP/product"
+          pnpm build

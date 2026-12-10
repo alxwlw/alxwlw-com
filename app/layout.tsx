@@ -6,6 +6,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { ReactNode } from 'react';
 
 import { ROOT_METADATA } from '@/lib/root-metadata';
+import { SEARCH_INDEX_PATH } from '@/lib/routes';
 
 export const metadata = ROOT_METADATA;
 
@@ -15,7 +16,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 			<body className="flex flex-col min-h-screen">
 				<RootProvider
 					theme={{ defaultTheme: 'dark', enableSystem: false }}
-					search={{ enabled: false }}
+					search={{ options: { type: 'static', api: SEARCH_INDEX_PATH } }}
 				>
 					{children}
 				</RootProvider>

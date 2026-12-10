@@ -84,6 +84,12 @@ describe('theme', () => {
 		expect(rule).toContain('text-indent: -2ch');
 	});
 
+	it('sets the docs menus and headings in the mono font', () => {
+		expect(css).toMatch(
+			/#nd-sidebar,\s*#nd-sidebar-mobile,\s*#nd-subnav,\s*#nd-toc,\s*#nd-page :is\(h1, h2, h3, h4\)\s*\{\s*font-family: var\(--font-mono\);\s*\}/,
+		);
+	});
+
 	it('stops the cursor for reduced motion', () => {
 		expect(css).toMatch(
 			/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.site-cursor\s*\{[^}]*animation:\s*none/,

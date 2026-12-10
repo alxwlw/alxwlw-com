@@ -4,7 +4,13 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { checkExport, denylistFromEnv, FORBIDDEN, listPages } from './export-check';
+import {
+	checkExport,
+	decodeScriptEscapes,
+	denylistFromEnv,
+	FORBIDDEN,
+	listPages,
+} from './export-check';
 import { expectedRoutes } from './routes';
 
 const made: string[] = [];
@@ -423,5 +429,111 @@ describe('denylistFromEnv', () => {
 		expect(denylistFromEnv(undefined)).toEqual([]);
 		expect(denylistFromEnv('')).toEqual([]);
 		expect(denylistFromEnv(' \n, ')).toEqual([]);
+	});
+});
+
+// The escapes are built from the backslash, so that no tool turns them into the characters they stand for.
+const BS = String.fromCharCode(92);
+const escape = (digits: string) => `${BS}u${digits}`;
+const ESC_OPEN = escape('003c');
+const ESC_CLOSE = escape('003e');
+const ESC_AMP = escape('0026');
+
+describe('decodeScriptEscapes', () => {
+	it('reads the escapes of <, > and & in either case and leaves other escapes as they are', () => {
+		expect(decodeScriptEscapes(`${ESC_OPEN}${escape('003E')}${ESC_AMP}${escape('003C')}`)).toBe(
+			'<>&<',
+		);
+		const kept = `${escape('0041')} ${BS}u003 ${BS}n ${BS}"`;
+		expect(decodeScriptEscapes(kept)).toBe(kept);
+	});
+});
+
+describe('checkExport of the text an inline script holds', () => {
+	const script = (text: string) => `<p>hello</p><script>self.__next_f.push(["${text}"])</script>`;
+
+	it('finds nothing in an escaped placeholder host that the visible text writes with entities', async () => {
+		const html = `<p>https://app.&lt;tailnet&gt;.ts.net</p>${script(`https://app.${ESC_OPEN}tailnet${ESC_CLOSE}.ts.net`)}`;
+		const dir = await site({ ...BASE, 'index.html': html });
+		expect(await checkExport(dir, ['/'])).toEqual([]);
+	});
+
+	it.each(['box.tail0000.ts.net', `${ESC_CLOSE}box.tail0000.ts.net`])(
+		'still finds a real host in an inline script: %s',
+		async (text) => {
+			const dir = await site({ ...BASE, 'index.html': script(text) });
+			const problems = await checkExport(dir, ['/']);
+			expect(problems).toHaveLength(1);
+			expect(problems[0]).toMatchObject({ kind: 'forbidden-string', where: '/index.html' });
+		},
+	);
+
+	it('finds a 1Password reference written right after an escaped bracket', async () => {
+		const dir = await site({ ...BASE, 'index.html': script(`${ESC_CLOSE}op://vault/item`) });
+		const problems = await checkExport(dir, ['/']);
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toMatchObject({ kind: 'forbidden-string', where: '/index.html' });
+		expect(FORBIDDEN.map((re) => re.source)).toContain(problems[0]?.detail);
+	});
+
+	it('finds a denylist word written right after an escaped bracket', async () => {
+		const dir = await site({ ...BASE, 'index.html': script(`${ESC_CLOSE}acme`) });
+		expect(await checkExport(dir, ['/'], denylistFromEnv('acme'))).toEqual([
+			{ kind: 'forbidden-string', where: '/index.html', detail: 'denylist entry #1' },
+		]);
+	});
+});
+
+describe('checkExport of the search index', () => {
+	const SEARCH = { file: 'search.json', routes: ['/docs/acme', '/docs/acme/guide'] };
+	const index = (...urls: string[]) => JSON.stringify({ docs: urls.map((url) => ({ url })) });
+	const EXPECTED = ['/', '/search.json'];
+
+	it('passes an index that holds every docs page', async () => {
+		const dir = await site({ ...BASE, 'search.json': index('/docs/acme', '/docs/acme/guide') });
+		expect(await checkExport(dir, EXPECTED, [], SEARCH)).toEqual([]);
+	});
+
+	it('reports a docs page the search index does not hold', async () => {
+		const dir = await site({ ...BASE, 'search.json': index('/docs/acme') });
+		expect(await checkExport(dir, EXPECTED, [], SEARCH)).toEqual([
+			{ kind: 'missing-in-search', where: '/docs/acme/guide', detail: 'search.json' },
+		]);
+	});
+
+	it('does not take a longer address for the page', async () => {
+		const dir = await site({
+			...BASE,
+			'search.json': index('/docs/acme/guide', '/docs/acme#top'),
+		});
+		expect(await checkExport(dir, EXPECTED, [], SEARCH)).toEqual([
+			{ kind: 'missing-in-search', where: '/docs/acme', detail: 'search.json' },
+		]);
+	});
+
+	it('reports a missing search index once', async () => {
+		const dir = await site(BASE);
+		expect(await checkExport(dir, ['/'], [], SEARCH)).toEqual([
+			{ kind: 'missing-in-search', where: '/search.json', detail: 'no search index' },
+		]);
+	});
+
+	it('checks no search index when none is expected', async () => {
+		const dir = await site({ ...BASE, 'search.json': '[]' });
+		expect(await checkExport(dir, EXPECTED, [])).toEqual([]);
+	});
+
+	it('finds a forbidden string in the search index', async () => {
+		const dir = await site({
+			...BASE,
+			'search.json': index('/docs/acme', '/docs/acme/guide').replace(
+				'}]}',
+				',"text":"op://v/i"}]}',
+			),
+		});
+		const problems = await checkExport(dir, EXPECTED, [], SEARCH);
+		expect(problems).toEqual([
+			{ kind: 'forbidden-string', where: '/search.json', detail: FORBIDDEN[0]?.source },
+		]);
 	});
 });

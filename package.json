@@ -4,13 +4,14 @@
 	"type": "module",
 	"scripts": {
 		"dev": "next dev",
-		"build": "next build && bun scripts/check-export.mts",
+		"build": "bun scripts/fetch-docs.mts && next build && bun scripts/check-export.mts",
 		"postinstall": "fumadocs-mdx",
 		"lint": "oxlint",
 		"format": "oxfmt .",
 		"format:check": "oxfmt --check .",
 		"typecheck": "next typegen && fumadocs-mdx && tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run",
+		"docs:fetch": "bun scripts/fetch-docs.mts"
 	},
 	"dependencies": {
 		"@fontsource-variable/inter": "^5.2.8",
@@ -32,16 +33,23 @@
 		"@tailwindcss/postcss": "^4.2.4",
 		"@types/bun": "catalog:dev",
 		"@types/js-yaml": "^4.0.9",
+		"@types/mdast": "4.0.4",
 		"@types/mdx": "^2.0.13",
 		"@types/node": "catalog:dev",
 		"@types/react": "^19.2.14",
 		"@types/react-dom": "^19.2.3",
+		"mdast-util-to-string": "4.0.0",
 		"oxfmt": "catalog:dev",
 		"oxlint": "catalog:dev",
 		"oxlint-tsgolint": "catalog:dev",
 		"postcss": "^8.5.10",
+		"remark-gfm": "4.0.1",
+		"remark-parse": "11.0.0",
+		"remark-stringify": "11.0.0",
 		"tailwindcss": "^4.2.4",
 		"typescript": "catalog:dev",
+		"unified": "11.0.5",
+		"unist-util-visit": "5.2.0",
 		"vitest": "catalog:dev"
 	}
 }

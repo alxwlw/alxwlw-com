@@ -18,6 +18,9 @@ export function Home({ posts }: { posts: readonly PostMeta[] }) {
 					<ButtonLink href="/projects" variant="primary">
 						browse projects
 					</ButtonLink>
+					<ButtonLink href="/docs" variant="ghost">
+						read the docs
+					</ButtonLink>
 				</div>
 			</section>
 			<section>

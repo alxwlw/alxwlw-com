@@ -8,7 +8,7 @@ import { ProductCard } from '@/components/product-card';
 import { ProductGrid } from '@/components/product-grid';
 import { ProductPage } from '@/components/product-page';
 import { ProductVisual } from '@/components/product-visual';
-import { getProduct, getStartedHref, type Product, PRODUCTS, repoUrl } from '@/lib/products';
+import { getProduct, type Product, PRODUCTS, repoUrl } from '@/lib/products';
 
 function product(slug: string): Product {
 	const found = getProduct(slug);
@@ -98,10 +98,11 @@ describe('ProductCard', () => {
 		expect(card(stack)).not.toContain('site-span-4');
 	});
 
-	it('leads to the product page by the name and to the README by `docs →`', () => {
+	it('leads to the product page by the name and to the docs by `docs →`', () => {
 		const html = card(wf);
 		expect(html).toMatch(/<a [^>]*href="\/projects\/wf-sync"[^>]*>wf-sync<\/a>/);
-		expect(html).toMatch(new RegExp(`<a [^>]*href="${getStartedHref(wf)}"[^>]*>docs →</a>`));
+		expect(html).toMatch(/<a [^>]*href="\/docs\/wf-sync"[^>]*>docs →<\/a>/);
+		expect(card(stack)).toMatch(/<a [^>]*href="\/docs\/stack"[^>]*>docs →<\/a>/);
 		expect(html).not.toContain('noreferrer');
 		expect(count(html, '<a ')).toBe(2);
 	});
@@ -148,8 +149,14 @@ describe('home page', () => {
 		expect(html).toMatch(/<a [^>]*class="site-btn site-btn-primary"[^>]*>browse projects<\/a>/);
 	});
 
-	it('has one button to the catalogue and lists the four products', () => {
+	it('has the buttons to the catalogue and to the docs, in that order, and lists the four products', () => {
 		expect(html).toMatch(/<a [^>]*href="\/projects"[^>]*>browse projects<\/a>/);
+		expect(html).toMatch(
+			/href="\/projects"[^>]*>browse projects<.*href="\/docs"[^>]*>read the docs</s,
+		);
+		expect(html).toMatch(
+			/<a [^>]*class="site-btn site-btn-ghost"[^>]*href="\/docs"[^>]*>read the docs<\/a>|<a [^>]*href="\/docs"[^>]*class="site-btn site-btn-ghost"[^>]*>read the docs<\/a>/,
+		);
 		expect(html).toContain('ls projects/');
 		for (const p of PRODUCTS) expect(html).toContain(`href="/projects/${p.slug}"`);
 		expect(count(html, '<h1')).toBe(1);
@@ -172,9 +179,12 @@ describe('product page', () => {
 	it('links a part to its docs in the same tab, with no referrer opt-out', () => {
 		const html = page(bridge);
 		const parts = html.slice(html.indexOf('data-section="parts"'));
-		for (const part of bridge.parts!.items) {
-			expect(parts).toMatch(new RegExp(`<a [^>]*href="${part.href}"[^>]*>${part.name}</a>`));
-		}
+		const names = ['plane-hooks', 'plane-discord', 'plane-miro', 'plane-graph', 'plane-mcp'];
+		const links = [...parts.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)];
+		expect(links.map((m) => [m[1], m[2]])).toEqual(
+			names.map((n) => [`/docs/plane-bridge/integrations/${n}`, n]),
+		);
+		expect(bridge.parts!.items.map((part) => part.name)).toEqual(names);
 		expect(parts).not.toContain('noreferrer');
 		expect(parts).not.toContain('target=');
 		expect(count(parts, '<span class="site-more">docs →</span>')).toBe(5);
@@ -191,10 +201,13 @@ describe('product page', () => {
 		expect(html).toContain('~/projects/stack');
 		expect(html).toMatch(/<h1[^>]*>stack<\/h1>/);
 		expect(html).toContain(stack.lede);
-		expect(html).toMatch(new RegExp(`<a [^>]*href="${getStartedHref(stack)}"[^>]*>get started`));
-		expect(html).toMatch(new RegExp(`<a [^>]*href="${repoUrl(stack)}"[^>]*>github`));
+		expect(html).toMatch(/<a [^>]*href="\/docs\/stack"[^>]*>get started<\/a>/);
+		expect(html).not.toMatch(/get started<span aria-hidden="true">↗<\/span>/);
+		expect(html).toMatch(
+			new RegExp(`<a [^>]*href="${repoUrl(stack)}"[^>]*>github<span aria-hidden="true">↗</span>`),
+		);
 		expect(html).not.toContain('noreferrer');
-		expect(count(html, '<span aria-hidden="true">↗</span>')).toBe(2);
+		expect(count(html, '<span aria-hidden="true">↗</span>')).toBe(1);
 	});
 
 	it('names the install steps and shows them in a terminal', () => {

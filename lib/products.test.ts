@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { docsRoutes } from './docs-map';
 import { denylistFromEnv, FORBIDDEN } from './export-check';
 import { getProduct, getStartedHref, PRODUCTS, repoUrl } from './products';
 
@@ -20,10 +21,25 @@ describe('PRODUCTS', () => {
 		expect(getProduct('ghost')).toBeUndefined();
 	});
 
-	it('links a product to its repository and, for now, to its README', () => {
+	it('links a product to its repository', () => {
 		const stack = getProduct('stack')!;
 		expect(repoUrl(stack)).toBe('https://github.com/alxwlw/stack');
-		expect(getStartedHref(stack)).toBe('https://github.com/alxwlw/stack#readme');
+	});
+
+	it('points every part of every product at a docs page that exists', () => {
+		const routes = docsRoutes(PRODUCTS);
+		const hrefs = PRODUCTS.flatMap((p) => p.parts?.items.map((part) => part.href) ?? []);
+		expect(hrefs).toHaveLength(5);
+		for (const href of hrefs) expect(routes).toContain(href);
+	});
+
+	it('sends "get started" to the docs of the product', () => {
+		expect(PRODUCTS.map(getStartedHref)).toEqual([
+			'/docs/cc-switch-web',
+			'/docs/stack',
+			'/docs/wf-sync',
+			'/docs/plane-bridge',
+		]);
 	});
 
 	it.each(PRODUCTS)('$slug has a picture that exists and says what it shows', (product) => {
@@ -79,7 +95,7 @@ describe('PRODUCTS', () => {
 		});
 	});
 
-	it('points every part to the README of its app in the repository', () => {
+	it('points every part to the docs page of its app on the site', () => {
 		const parts = getProduct('plane-bridge')!.parts!;
 		expect(parts.prompt).toBe('ls apps/');
 		expect(parts.items.map((part) => part.name)).toEqual([
@@ -90,9 +106,7 @@ describe('PRODUCTS', () => {
 			'plane-mcp',
 		]);
 		for (const part of parts.items) {
-			expect(part.href).toBe(
-				`https://github.com/alxwlw/plane-bridge/tree/main/apps/${part.name}#readme`,
-			);
+			expect(part.href).toBe(`/docs/plane-bridge/integrations/${part.name}`);
 		}
 	});
 });

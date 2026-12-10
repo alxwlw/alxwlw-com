@@ -25,9 +25,9 @@ export function ProductCard({ product }: { product: Product }) {
 							{tag}
 						</span>
 					))}
-					<a href={getStartedHref(product)} className="site-more">
+					<Link href={getStartedHref(product)} className="site-more">
 						docs →
-					</a>
+					</Link>
 				</div>
 			</div>
 		</article>

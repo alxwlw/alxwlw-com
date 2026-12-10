@@ -6,26 +6,75 @@ A static site: Next.js with [Fumadocs](https://fumadocs.dev), exported to plain 
 
 ## Layout of the repository
 
-- `app/` holds the routes: `(site)/` for the pages inside the shared header and footer (the home page, `/about`, `/projects`, `/blog`), `not-found.tsx` for the 404 page, `rss.xml/` for the feed.
+- `app/` holds the routes: `(site)/` for the pages inside the shared header and footer (the home page, `/about`, `/projects`, `/blog`, `/docs`), `docs/` for the docs pages `/docs/<slug>/…` in the Fumadocs layout, `search.json/` for the static search index of the docs, `not-found.tsx` for the 404 page, `rss.xml/` for the feed.
 - `components/` holds what the pages render; a route file only calls a component.
-- `lib/` holds the data and the logic behind the pages (`products.ts`, the blog and feed code, the checks of the export) with their tests.
+- `lib/` holds the data and the logic behind the pages (`products.ts`, the blog and feed code, the docs fetch and transform, the checks of the export) with their tests.
 - `content/blog/` holds the blog posts.
-- `scripts/check-export.mts` checks the built site.
+- `scripts/check-export.mts` checks the built site; `scripts/fetch-docs.mts` loads the docs of the products before the build.
+- `.github/workflows/docs-check.yml` is the reusable workflow with which a product repository builds this site with its own docs.
 
 ## Develop
 
 ```sh
 pnpm install
+pnpm docs:fetch
 pnpm dev
 pnpm test
 pnpm build
 ```
 
-`pnpm build` writes the site to `out/` and then checks it: every expected page is there, links and fragments resolve, ids are unique, and no forbidden string is in an html, xml, txt, json, svg, js, css or webmanifest file of the export outside `_next/`. The check reads an optional list of extra forbidden words (separated by commas or new lines) from `EXPORT_CHECK_DENYLIST`; without it only the built-in patterns run.
+`pnpm docs:fetch` loads the docs of the products for `pnpm dev` (see [Docs of the products](#docs-of-the-products)). `pnpm build` does it first, so it needs the network. It writes the site to `out/` and then checks it: every expected page is there, links and fragments resolve, ids are unique, and no forbidden string is in an html, xml, txt, json, svg, js, css or webmanifest file of the export outside `_next/`. The check reads an optional list of extra forbidden words (separated by commas or new lines) from `EXPORT_CHECK_DENYLIST`; without it only the built-in patterns run.
 
 ## Add a product
 
-A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name`, `repo` (`owner/name` on GitHub), `branch`, `tagline` (the line on the card), `lede` (the lead paragraph of the product page), `tags`, `visual` (a screenshot or a terminal block) and `install` (the lines of the install block). Optional: `note` (added after the tags), `parts` (cards for the parts of a product) and `legal` (a line under the install block). The catalogue, the home page and the page `/projects/<slug>` are built from the list, and the export check expects that page.
+A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name`, `repo` (`owner/name` on GitHub), `branch`, `tagline` (the line on the card), `lede` (the lead paragraph of the product page), `tags`, `visual` (a screenshot or a terminal block), `install` (the lines of the install block) and `docs` (which files of the product repository become which pages `/docs/<slug>/…`, in the order of the list: `pages` is the list, its first page has the slug `''`, `label` is the name in the side menu, and `sections` are the groups of the menu). Optional: `note` (added after the tags), `parts` (cards for the parts of a product) and `legal` (a line under the install block). The catalogue, the home page and the page `/projects/<slug>` are built from the list, and the export check expects that page.
+
+## Docs of the products
+
+The pages `/docs/<slug>/…` are built from the product repositories, by the `docs` map of the product in `lib/products.ts`. No page text lives in this repository: `content/docs/` and `public/docs-assets/` are written by the build and are not in git.
+
+`pnpm docs:fetch` clones each product (`repo` at `branch`, depth 1, over https, no token) and writes its pages. `pnpm build` runs it first, so a build needs the network. Each product prints `docs ok: <slug> pages=<n> images=<n> ref=<7 characters of the commit>`; a source taken from a directory adds ` local`, and when that directory is not a git checkout the 7 characters are those of the branch name. The build also writes the search index `/search.json`, and the export check fails when the index lacks the address of a docs page.
+
+To build the site with the docs of a product from a local directory, name the directory in `DOCS_SOURCE_<SLUG>`, with the slug in upper case and `-` as `_` (`DOCS_SOURCE_PLANE_BRIDGE` for `plane-bridge`):
+
+```sh
+DOCS_SOURCE_STACK=../stack pnpm build
+```
+
+The other products still come from GitHub. A variable `DOCS_SOURCE_…` that names no product, an empty one, or one that names a directory that does not exist stops the build.
+
+What the transform does to each file of the map:
+
+- The first level-1 heading becomes the title of the page and leaves the body.
+- A link to a file of the map becomes the page of that file. A link to another file of the repository becomes a link to it on GitHub at the commit; so does a link to a folder, unless the folder has a `README.md` in the map. Links with a scheme (`https:`, `mailto:`) and `#fragments` stay as they are.
+- An image of the repository is copied to `public/docs-assets/<slug>/…` and linked from there. Only `png`, `jpg`, `jpeg`, `gif`, `webp` and `avif` files are images (SVG is not), and an image path carries no `?` and no `#`; the build never imports an image as a module.
+- Badges (images from `img.shields.io` or ending in `/badge.svg`), a link that holds only badges, and HTML comments are dropped.
+
+What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detail>`, where `<where>` is `<file>:<line>` for `broken-link`, `outside-repo`, `missing-image`, `unsupported-image`, `unsupported-html` and `unsupported-reference`, the file for `missing-title` and `missing-file`, `owner/name` for `fetch-failed`, and the variable name for `source-missing`:
+
+- `broken-link`: a link to a path that is not in the repository, or an empty link.
+- `outside-repo`: a link that leaves the repository with `..`.
+- `missing-image`: an image that is not a file of the repository.
+- `unsupported-image`: an image whose path carries a `?` or a `#`, or whose file name is not a name with one of the six extensions above, whether the file exists or not.
+- `unsupported-html`: raw HTML, except a comment.
+- `unsupported-reference`: an image written as a reference (`![alt][ref]`).
+- `missing-title`: no level-1 heading.
+- `missing-file`: a file of the map that is not in the repository.
+- `fetch-failed` and `source-missing`: the clone failed, or the directory of `DOCS_SOURCE_<SLUG>` is not usable.
+
+A variable `DOCS_SOURCE_…` that names no product stops the build with `docs error: <name>: no such product`. A failing product leaves no pages behind.
+
+A product repository checks its own docs in a pull request with the reusable workflow, which builds this site with the docs of the checkout (the other products come from GitHub):
+
+```yaml
+jobs:
+  docs:
+    uses: alxwlw/alxwlw-com/.github/workflows/docs-check.yml@main
+    with:
+      product: stack
+```
+
+The inputs are `product` (the slug in `lib/products.ts`, required), `docs-repository` and `docs-ref` (where the docs come from; the calling repository and commit when empty) and `site-ref` (this site, `main` by default). The secret `EXPORT_CHECK_DENYLIST` is optional, so the workflow also runs on a pull request from a fork. The `docs-check` job of `ci.yml` runs it for `stack`.
 
 ## Write a blog post
 

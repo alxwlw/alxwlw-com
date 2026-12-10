@@ -19,6 +19,7 @@ export function baseOptions(): BaseLayoutProps {
 		},
 		links: [
 			{ text: 'projects', url: '/projects', secondary: true },
+			{ text: 'docs', url: '/docs', secondary: true },
 			{ text: 'blog', url: '/blog', secondary: true },
 			{ text: 'about', url: '/about', secondary: true },
 			{

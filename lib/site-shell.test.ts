@@ -33,6 +33,24 @@ describe('the root layout', () => {
 	});
 });
 
+describe('the search of the docs', () => {
+	it('serves the search index statically from the docs source and points the search dialog at it', () => {
+		// A line counts only when it stands on its own, with indentation before it: not inside a comment.
+		const live = (source: string, line: string) =>
+			new RegExp(`^[ \\t]*${line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm').test(source);
+		const route = readFileSync(new URL('../app/search.json/route.ts', import.meta.url), 'utf8');
+		expect(live(route, "export const dynamic = 'force-static';")).toBe(true);
+		expect(live(route, 'export const { staticGET: GET } = createFromSource(docsSource);')).toBe(
+			true,
+		);
+		const layout = readFileSync(new URL('../app/layout.tsx', import.meta.url), 'utf8');
+		expect(live(layout, "search={{ options: { type: 'static', api: SEARCH_INDEX_PATH } }}")).toBe(
+			true,
+		);
+		expect(layout).not.toContain('enabled: false');
+	});
+});
+
 describe('the 404 page', () => {
 	it('is titled `Not found`, in the shell', () => {
 		const source = readFileSync(new URL('../app/not-found.tsx', import.meta.url), 'utf8');
