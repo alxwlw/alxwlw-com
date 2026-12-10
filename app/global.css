@@ -622,6 +622,16 @@ a.site-more:hover {
 	font-family: var(--font-mono);
 }
 
+/* The open product switcher is drawn by Radix outside #nd-sidebar: its list is mono too. */
+[data-radix-popper-content-wrapper] [role='dialog'] {
+	font-family: var(--font-mono);
+}
+
+/* A docs image keeps its edge: a white screenshot would melt into the light page. */
+#nd-page .prose img {
+	border: 1px solid var(--site-line);
+}
+
 /* Cookie banner: pinned to the bottom edge above the Fumadocs header and menus, a third of the window at most. */
 .site-consent {
 	position: fixed;
