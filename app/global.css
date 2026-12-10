@@ -621,3 +621,44 @@ a.site-more:hover {
 #nd-page :is(h1, h2, h3, h4) {
 	font-family: var(--font-mono);
 }
+
+/* Cookie banner: pinned to the bottom edge above the Fumadocs header and menus, a third of the window at most. */
+.site-consent {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 100;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	max-height: 33vh;
+	overflow-y: auto;
+	padding: 14px max(16px, calc((100vw - 1080px) / 2));
+	border-top: 1px solid var(--site-line);
+	background: var(--site-panel);
+	color: var(--site-fg);
+	font: 13px/1.5 var(--font-mono);
+}
+.site-consent p {
+	flex: 1 1 320px;
+	margin: 0;
+}
+.site-consent a {
+	color: var(--site-accent);
+}
+.site-consent-actions {
+	display: flex;
+	gap: 10px;
+}
+.site-consent .site-btn {
+	background: transparent;
+	cursor: pointer;
+}
+.site-consent .site-btn-primary {
+	background: var(--site-fill);
+}
+.site-consent .site-btn:focus-visible {
+	outline: 2px solid var(--site-accent);
+	outline-offset: 2px;
+}
