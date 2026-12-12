@@ -57,21 +57,29 @@ jobs:
             exit 0
           fi
           # A failing diff (no parent) fails the step: the check must not pass unbuilt.
+          # --no-renames turns a rename into D + A, which the two-field reader needs, and which makes a renamed link target build.
           git -C product diff -z --no-renames --name-status HEAD^1 HEAD > "$RUNNER_TEMP/changes"
-          reasons=()
+          statuses=()
+          paths=()
           while IFS= read -r -d '' status && IFS= read -r -d '' path; do
-            case "$status" in D* | T*) reasons+=("$status $path"); continue ;; esac
+            case "$status" in D* | T*) statuses+=("$status"); paths+=("$path"); continue ;; esac
             case "${path,,}" in
               *.md | *.png | *.jpg | *.jpeg | *.gif | *.webp | *.avif | .github/workflows/site-docs.yml)
-                reasons+=("$status $path") ;;
+                statuses+=("$status"); paths+=("$path") ;;
             esac
           done < "$RUNNER_TEMP/changes"
-          if [ "${#reasons[@]}" -eq 0 ]; then
+          if [ "${#paths[@]}" -eq 0 ]; then
             echo '::notice::no Markdown file, image or site-docs workflow changed, no file deleted or retyped: the build of the site is skipped'
             echo 'build=false' >> "$GITHUB_OUTPUT"
           else
             echo 'the docs may change:'
-            printf '  %q\n' "${reasons[@]:0:20}"
+            for i in "${!paths[@]}"; do
+              [ "$i" -lt 20 ] || break
+              printf '  %s %q\n' "${statuses[i]}" "${paths[i]}"
+            done
+            if [ "${#paths[@]}" -gt 20 ]; then
+              echo "  … and $(( ${#paths[@]} - 20 )) more"
+            fi
             echo 'build=true' >> "$GITHUB_OUTPUT"
           fi
       # The next checkout cleans the workspace, and a product inside the site would be type-checked by its build.
