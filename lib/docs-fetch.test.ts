@@ -482,6 +482,14 @@ it('names the first uncovered file of the map, in the order of the map', () => {
 		'.github/workflows/site-docs.yml: missing-push-path: README.md',
 	);
 });
+it('names an uncovered map file before an uncovered image', () => {
+	const dir = repo({ ...FILES, '.github/workflows/site-docs.yml': workflow('GUIDE.md') });
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'missing-push-path',
+		'.github/workflows/site-docs.yml: missing-push-path: README.md',
+	);
+});
 it('names the first uncovered image in the order of first appearance', () => {
 	const dir = repo({
 		...FILES,
