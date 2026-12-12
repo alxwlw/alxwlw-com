@@ -137,6 +137,10 @@ describe('theme', () => {
 		expect(block(css, '#nd-page .prose img')).toMatch(/border:\s*1px solid var\(--site-line\)/);
 	});
 
+	it('keeps the cookie banner above the header and the side menu (40) and below the search dialog and the popovers (50)', () => {
+		expect(block(css, '.site-consent')).toMatch(/z-index:\s*45;/);
+	});
+
 	it('opens dark first, with and without JavaScript', () => {
 		expect(layout).toMatch(/defaultTheme:\s*'dark'/);
 		expect(layout).toMatch(/enableSystem:\s*false/);

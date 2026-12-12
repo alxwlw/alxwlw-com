@@ -632,11 +632,12 @@ a.site-more:hover {
 	border: 1px solid var(--site-line);
 }
 
-/* Cookie banner: pinned to the bottom edge above the Fumadocs header and menus, a third of the window at most. */
+/* Cookie banner: pinned to the bottom edge, a third of the window at most. Fumadocs puts its header and side menu at
+   z-index 40 and the search dialog and popovers at 50: 45 keeps the banner over the first and under the second. */
 .site-consent {
 	position: fixed;
 	inset: auto 0 0;
-	z-index: 100;
+	z-index: 45;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
