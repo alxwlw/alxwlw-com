@@ -1,8 +1,11 @@
 name: docs-check
 
 # Builds this site with the docs of one product taken from a checkout instead of the product's main branch.
-# A product repository calls it on a pull request that touches its docs: a broken link, or a file that left
-# the docs map, fails in the pull request that caused it.
+# A product repository calls it on every pull request: a broken link, or a file that left the docs map, fails
+# in the pull request that caused it. For a pull request of the product itself the site is built only if the
+# pull request changes a Markdown file, an image (png, jpg, jpeg, gif, webp, avif) or
+# .github/workflows/site-docs.yml, deletes a file or changes its type (a file that became a link reads as
+# missing to the build): no other change can break a link of the docs.
 on:
   workflow_call:
     inputs:
@@ -41,18 +44,51 @@ jobs:
           repository: ${{ inputs.docs-repository || github.repository }}
           ref: ${{ inputs.docs-ref || github.sha }}
           path: product
+          # A pull request is checked out as its merge commit: the first parent of it is the base.
+          fetch-depth: ${{ (github.event_name == 'pull_request' && inputs.docs-repository == '' && inputs.docs-ref == '') && 2 || 1 }}
           persist-credentials: false
+      - name: Decide whether the docs can have changed
+        id: scope
+        env:
+          GATED: ${{ (github.event_name == 'pull_request' && inputs.docs-repository == '' && inputs.docs-ref == '') }}
+        run: |
+          if [ "$GATED" != true ]; then
+            echo 'build=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A failing diff (no parent) fails the step: the check must not pass unbuilt.
+          git -C product diff -z --no-renames --name-status HEAD^1 HEAD > "$RUNNER_TEMP/changes"
+          reasons=()
+          while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+            case "$status" in D* | T*) reasons+=("$status $path"); continue ;; esac
+            case "${path,,}" in
+              *.md | *.png | *.jpg | *.jpeg | *.gif | *.webp | *.avif | .github/workflows/site-docs.yml)
+                reasons+=("$status $path") ;;
+            esac
+          done < "$RUNNER_TEMP/changes"
+          if [ "${#reasons[@]}" -eq 0 ]; then
+            echo '::notice::no Markdown file, image or site-docs workflow changed, no file deleted or retyped: the build of the site is skipped'
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'the docs may change:'
+            printf '  %q\n' "${reasons[@]:0:20}"
+            echo 'build=true' >> "$GITHUB_OUTPUT"
+          fi
       # The next checkout cleans the workspace, and a product inside the site would be type-checked by its build.
       - name: Move them out of the workspace
+        if: steps.scope.outputs.build == 'true'
         run: mv product "$RUNNER_TEMP/product"
       - name: Check out the site
+        if: steps.scope.outputs.build == 'true'
         uses: actions/checkout@v7
         with:
           repository: alxwlw/alxwlw-com
           ref: ${{ inputs.site-ref }}
           persist-credentials: false
       - uses: alxwlw/stack/.github/actions/setup@v1
+        if: steps.scope.outputs.build == 'true'
       - name: Build the site with these docs
+        if: steps.scope.outputs.build == 'true'
         env:
           PRODUCT: ${{ inputs.product }}
           EXPORT_CHECK_DENYLIST: ${{ secrets.EXPORT_CHECK_DENYLIST }}

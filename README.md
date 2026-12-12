@@ -67,9 +67,12 @@ What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detai
 
 A variable `DOCS_SOURCE_…` that names no product stops the build with `docs error: <name>: no such product`. A failing product leaves no pages behind.
 
-A product repository checks its own docs in a pull request with the reusable workflow, which builds this site with the docs of the checkout (the other products come from GitHub):
+A product repository checks its own docs in a pull request with the reusable workflow, which builds this site with the docs of the checkout (the other products come from GitHub). It is called on every pull request, without `paths`:
 
 ```yaml
+on:
+  pull_request:
+
 jobs:
   docs:
     uses: alxwlw/alxwlw-com/.github/workflows/docs-check.yml@main
@@ -77,7 +80,7 @@ jobs:
       product: stack
 ```
 
-The inputs are `product` (the slug in `lib/products.ts`, required), `docs-repository` and `docs-ref` (where the docs come from; the calling repository and commit when empty) and `site-ref` (this site, `main` by default). The secret `EXPORT_CHECK_DENYLIST` is optional, so the workflow also runs on a pull request from a fork. The `docs-check` job of `ci.yml` runs it for `stack`.
+The inputs are `product` (the slug in `lib/products.ts`, required), `docs-repository` and `docs-ref` (where the docs come from; the calling repository and commit when empty) and `site-ref` (this site, `main` by default). For a pull request of the product itself (no `docs-repository` and no `docs-ref`) the workflow first reads the diff of the pull request against its base and builds the site only if a Markdown file, an image (`png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`) or `.github/workflows/site-docs.yml` changed, or a file was deleted or changed its type (a file that became a link reads as missing to the build); otherwise it prints the notice `the build of the site is skipped` and the check passes. The secret `EXPORT_CHECK_DENYLIST` is optional, so the workflow also runs on a pull request from a fork. The products do not pass it: a denylisted word in the docs of a product passes its pull request and stops the build of this site after the merge, which then keeps its previous deploy. The `docs-check` job of `ci.yml` runs it for `stack`.
 
 ## Write a blog post
 
