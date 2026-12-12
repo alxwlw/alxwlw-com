@@ -17,7 +17,9 @@ export type DocsErrorKind =
 	// thrown by the fetch step, not by this module
 	| 'missing-file'
 	| 'source-missing'
-	| 'fetch-failed';
+	| 'fetch-failed'
+	| 'missing-workflow'
+	| 'missing-push-path';
 
 export class DocsError extends Error {
 	/** `where` is 'README.md:12' (the file and the line of the node) or 'README.md'. */
