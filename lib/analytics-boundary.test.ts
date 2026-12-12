@@ -33,7 +33,7 @@ describe('the analytics boundary', () => {
 	});
 
 	it('imports posthog-js in one module only', () => {
-		expect(filesMatching(/from 'posthog-js'/)).toEqual(['lib/analytics.ts']);
+		expect(filesMatching(/['"]posthog-js(?:\/[^'"]*)?['"]/)).toEqual(['lib/analytics.ts']);
 	});
 
 	it('reads the key in one module only', () => {
