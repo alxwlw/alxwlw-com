@@ -35,10 +35,21 @@ export function ingestRequest(request: Request, target: URL): Request {
 	return out;
 }
 
+/**
+ * The answer the browser receives: PostHog's own, without the headers that would act on this domain. An HSTS policy
+ * would cover every subdomain of the zone for a year, and a cookie would be set before the visitor has answered.
+ */
+export function ingestResponse(upstream: Response): Response {
+	const out = new Response(upstream.body, upstream);
+	out.headers.delete('strict-transport-security');
+	out.headers.delete('set-cookie');
+	return out;
+}
+
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const target = ingestTarget(new URL(request.url));
 		if (target === null) return env.ASSETS.fetch(request);
-		return fetch(ingestRequest(request, target));
+		return ingestResponse(await fetch(ingestRequest(request, target)));
 	},
 };

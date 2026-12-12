@@ -91,3 +91,25 @@ it('hands every other path to the static files, the 404 page included', async ()
 	expect(response.status).toBe(404);
 	expect(await response.text()).toBe('the 404 page');
 });
+
+it('does not pass the HSTS policy or a cookie of PostHog on to the browser', async () => {
+	vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response('{"status":1}', {
+			status: 200,
+			headers: {
+				'strict-transport-security': 'max-age=31536000; includeSubDomains',
+				'set-cookie': 'probe=1',
+				'content-type': 'application/json',
+			},
+		}),
+	);
+	const response = await worker.fetch(
+		new Request('https://alxwlw.com/ingest/e/', { method: 'POST', body: 'x' }),
+		{ ASSETS: { fetch: vi.fn() } },
+	);
+	expect(response.headers.get('strict-transport-security')).toBeNull();
+	expect(response.headers.get('set-cookie')).toBeNull();
+	expect(response.headers.get('content-type')).toBe('application/json');
+	expect(response.status).toBe(200);
+	expect(await response.text()).toBe('{"status":1}');
+});
