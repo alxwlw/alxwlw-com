@@ -19,6 +19,10 @@ import { dump } from 'js-yaml';
 import { docsPages } from './docs-map';
 import { type DocAsset, DocsError, transformDoc } from './docs-transform';
 import type { Product } from './products';
+import { matchesPushPaths, pushPaths } from './push-paths';
+
+/** The workflow of a product that rebuilds the site when its docs change. */
+export const SITE_DOCS_WORKFLOW = '.github/workflows/site-docs.yml';
 
 export interface DocsOutput {
 	contentDir: string;
@@ -167,6 +171,20 @@ export function writeProductDocs(
 		});
 		for (const asset of result.assets) assets.set(asset.from, asset);
 	}
+
+	// A file of the map outside `on.push.paths` is an edit that would not rebuild the site: it stops the build here.
+	if (kindAt(SITE_DOCS_WORKFLOW) !== 'file') {
+		throw new DocsError('missing-workflow', SITE_DOCS_WORKFLOW, 'not a regular file in the source');
+	}
+	const patterns = pushPaths(readFileSync(join(base, SITE_DOCS_WORKFLOW), 'utf8'));
+	if (patterns === undefined) {
+		throw new DocsError('missing-workflow', SITE_DOCS_WORKFLOW, 'no list on.push.paths');
+	}
+	const uncovered = [...refs.map((entry) => entry.file), ...assets.keys()].find(
+		(path) => !matchesPushPaths(path, patterns),
+	);
+	if (uncovered !== undefined)
+		throw new DocsError('missing-push-path', SITE_DOCS_WORKFLOW, uncovered);
 
 	for (const page of written) writeText(page.path, page.text);
 	for (const { from } of assets.values()) {

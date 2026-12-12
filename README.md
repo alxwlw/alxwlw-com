@@ -28,7 +28,7 @@ pnpm build
 
 ## Add a product
 
-A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name`, `repo` (`owner/name` on GitHub), `branch`, `tagline` (the line on the card), `lede` (the lead paragraph of the product page), `tags`, `visual` (a screenshot or a terminal block), `install` (the lines of the install block) and `docs` (which files of the product repository become which pages `/docs/<slug>/…`, in the order of the list: `pages` is the list, its first page has the slug `''`, `label` is the name in the side menu, and `sections` are the groups of the menu). Optional: `note` (added after the tags), `parts` (cards for the parts of a product) and `legal` (a line under the install block). The catalogue, the home page and the page `/projects/<slug>` are built from the list, and the export check expects that page.
+A product is one entry of the list in `lib/products.ts`. Required: `slug`, `name`, `repo` (`owner/name` on GitHub), `branch`, `tagline` (the line on the card), `lede` (the lead paragraph of the product page), `tags`, `visual` (a screenshot or a terminal block), `install` (the lines of the install block) and `docs` (which files of the product repository become which pages `/docs/<slug>/…`, in the order of the list: `pages` is the list, its first page has the slug `''`, `label` is the name in the side menu, and `sections` are the groups of the menu). Optional: `note` (added after the tags), `parts` (cards for the parts of a product) and `legal` (a line under the install block). The catalogue, the home page and the page `/projects/<slug>` are built from the list, and the export check expects that page. The product repository holds `.github/workflows/site-docs.yml`, whose `on.push.paths` covers every file of `docs` and every image they show; otherwise the build stops.
 
 ## Docs of the products
 
@@ -51,7 +51,7 @@ What the transform does to each file of the map:
 - An image of the repository is copied to `public/docs-assets/<slug>/…` and linked from there. Only `png`, `jpg`, `jpeg`, `gif`, `webp` and `avif` files are images (SVG is not), and an image path carries no `?` and no `#`; the build never imports an image as a module.
 - Badges (images from `img.shields.io` or ending in `/badge.svg`), a link that holds only badges, and HTML comments are dropped.
 
-What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detail>`, where `<where>` is `<file>:<line>` for `broken-link`, `outside-repo`, `missing-image`, `unsupported-image`, `unsupported-html` and `unsupported-reference`, the file for `missing-title` and `missing-file`, `owner/name` for `fetch-failed`, and the variable name for `source-missing`:
+What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detail>`, where `<where>` is `<file>:<line>` for `broken-link`, `outside-repo`, `missing-image`, `unsupported-image`, `unsupported-html` and `unsupported-reference`, the file for `missing-title` and `missing-file`, `.github/workflows/site-docs.yml` for `missing-workflow` and `missing-push-path`, `owner/name` for `fetch-failed`, and the variable name for `source-missing`:
 
 - `broken-link`: a link to a path that is not in the repository, or an empty link.
 - `outside-repo`: a link that leaves the repository with `..`.
@@ -61,6 +61,8 @@ What stops the build, with the line `docs error: <slug>: <where>: <kind>: <detai
 - `unsupported-reference`: an image written as a reference (`![alt][ref]`).
 - `missing-title`: no level-1 heading.
 - `missing-file`: a file of the map that is not in the repository.
+- `missing-workflow`: the product has no `.github/workflows/site-docs.yml`, or it holds no list `on.push.paths`.
+- `missing-push-path`: a file of the map, or an image one of them shows, that no pattern of `on.push.paths` covers: a push that changes it would not rebuild the site. The patterns are read as GitHub reads them, limited to `*`, `**` and a leading `!`.
 - `fetch-failed` and `source-missing`: the clone failed, or the directory of `DOCS_SOURCE_<SLUG>` is not usable.
 
 A variable `DOCS_SOURCE_…` that names no product stops the build with `docs error: <name>: no such product`. A failing product leaves no pages behind.

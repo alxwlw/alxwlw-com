@@ -43,10 +43,17 @@ function sources(): { env: Record<string, string>; dirs: Record<string, string> 
 	for (const product of PRODUCTS) {
 		const dir = mkdtempSync(join(tmpdir(), `fetch-docs-${product.slug}-`));
 		made.push(dir);
-		for (const { file } of docsPages(product)) {
+		const files = docsPages(product).map(({ file }) => file);
+		for (const file of files) {
 			mkdirSync(dirname(join(dir, file)), { recursive: true });
 			writeFileSync(join(dir, file), `# ${file}\n\nText.\n`);
 		}
+		const workflow = join(dir, '.github/workflows/site-docs.yml');
+		mkdirSync(dirname(workflow), { recursive: true });
+		writeFileSync(
+			workflow,
+			`on:\n  push:\n    paths:\n${files.map((file) => `      - '${file}'\n`).join('')}`,
+		);
 		env[sourceEnvName(product.slug)] = dir;
 		dirs[product.slug] = dir;
 	}
@@ -234,7 +241,12 @@ const allFiles = (body: (file: string) => string) =>
 	);
 
 it('removes every temporary clone after a run that cloned all products', () => {
-	const { env, scratch } = fakeGit(allFiles((file) => `# ${file}\n\nText.\n`));
+	const files = allFiles((file) => `# ${file}\n\nText.\n`);
+	// One fixture serves every clone, so its workflow covers the files of all products.
+	const workflow = `on:\n  push:\n    paths:\n${Object.keys(files)
+		.map((file) => `      - '${file}'\n`)
+		.join('')}`;
+	const { env, scratch } = fakeGit({ ...files, '.github/workflows/site-docs.yml': workflow });
 	const result = run(cwd, env);
 	expect(result.stderr).toBe('');
 	expect(result.code).toBe(0);
@@ -261,4 +273,15 @@ it('exits 1 with the last line of git when a clone fails, and removes the tempor
 	);
 	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
 	expect(readdirSync(scratch)).toEqual([]);
+});
+
+it('exits 1 for a map file the push paths of the product leave out', () => {
+	const { env, dirs } = sources();
+	const path = join(dirs.stack!, '.github/workflows/site-docs.yml');
+	writeFileSync(path, readFileSync(path, 'utf8').replace("      - 'GLOSSARY.md'\n", ''));
+	const result = run(cwd, env);
+	expect(result.code).toBe(1);
+	expect(result.stderr).toContain(
+		'docs error: stack: .github/workflows/site-docs.yml: missing-push-path: GLOSSARY.md',
+	);
 });
