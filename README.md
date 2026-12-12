@@ -6,7 +6,7 @@ A static site: Next.js with [Fumadocs](https://fumadocs.dev), exported to plain 
 
 ## Layout of the repository
 
-- `app/` holds the routes: `(site)/` for the pages inside the shared header and footer (the home page, `/about`, `/projects`, `/blog`, `/docs`), `docs/` for the docs pages `/docs/<slug>/…` in the Fumadocs layout, `search.json/` for the static search index of the docs, `not-found.tsx` for the 404 page, `rss.xml/` for the feed.
+- `app/` holds the routes: `(site)/` for the pages inside the shared header and footer (the home page, `/about`, `/projects`, `/blog`, `/docs`), `docs/` for the docs pages `/docs/<slug>/…` in the Fumadocs layout, each ending with the site footer, `search.json/` for the static search index of the docs, `not-found.tsx` for the 404 page, `rss.xml/` for the feed.
 - `components/` holds what the pages render; a route file only calls a component.
 - `lib/` holds the data and the logic behind the pages (`products.ts`, the blog and feed code, the docs fetch and transform, the checks of the export) with their tests.
 - `content/blog/` holds the blog posts.
