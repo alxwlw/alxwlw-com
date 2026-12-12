@@ -100,7 +100,7 @@ The site counts page views and page leaves in PostHog (EU), nothing else: no aut
 
 Analytics are off without the build variable `NEXT_PUBLIC_POSTHOG_KEY` (the project key): posthog-js does not start, there is no cookie banner and the site runs as before. Set it for the build, for example `NEXT_PUBLIC_POSTHOG_KEY=phc_... pnpm build`.
 
-Before a visitor answers the cookie banner the browser stores nothing; PostHog tells the visits of one day apart by a hash it computes itself. A decline keeps only the answer in `localStorage`. An accept adds a PostHog cookie. The page [`/privacy`](https://alxwlw.com/privacy) says it in full.
+Before a visitor answers the cookie banner the browser stores nothing; PostHog tells the visits of one day apart by a hash it computes itself. A decline keeps only the answer in `localStorage`. An accept adds a PostHog cookie and PostHog keys in `localStorage` and `sessionStorage`. The page [`/privacy`](https://alxwlw.com/privacy) says it in full.
 
 ## Deploy
 

@@ -14,8 +14,9 @@ export function Privacy() {
 				Two events, a page view and a page leave, go to PostHog, hosted in the EU. Each carries the
 				address of the page, the referrer, the campaign tags of the link you followed and what a
 				browser tells any site: its type and version, the operating system, the screen size, the
-				language and the time zone. PostHog also receives your IP address. The requests go through
-				this domain (alxwlw.com/ingest), and the cookies of this site are not passed on.
+				language and the time zone. A page leave also says how long the page was open and how far it
+				was scrolled. PostHog also receives your IP address. The requests go through this domain
+				(alxwlw.com/ingest), and the cookies of this site are not passed on.
 			</p>
 			<h2>Before you answer the banner</h2>
 			<p>
@@ -30,8 +31,8 @@ export function Privacy() {
 			</p>
 			<h2>If you accept</h2>
 			<p>
-				PostHog keeps a random identifier in a cookie and in local storage, so visits on different
-				days count as one visitor.
+				PostHog keeps a random identifier in a cookie and in the local and session storage of your
+				browser, so visits on different days count as one visitor.
 			</p>
 			<h2>What else is stored</h2>
 			<p>The colour theme, once you switch it. It stays in local storage and is sent nowhere.</p>
