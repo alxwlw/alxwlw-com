@@ -10,6 +10,7 @@ A static site: Next.js with [Fumadocs](https://fumadocs.dev), exported to plain 
 - `components/` holds what the pages render; a route file only calls a component.
 - `lib/` holds the data and the logic behind the pages (`products.ts`, the blog and feed code, the docs fetch and transform, the checks of the export) with their tests.
 - `content/blog/` holds the blog posts.
+- `worker/` holds the script of the Cloudflare Worker (`/ingest/*` goes to PostHog); `wrangler.json` configures the worker and its static files.
 - `scripts/check-export.mts` checks the built site; `scripts/fetch-docs.mts` loads the docs of the products before the build.
 - `.github/workflows/docs-check.yml` is the reusable workflow with which a product repository builds this site with its own docs.
 
@@ -92,6 +93,22 @@ The text of the post.
 ```
 
 A post with `draft: true` is left out of the list, the feed and the export. The blog may be empty: the page then says so, and the feed has no items.
+
+## Analytics
+
+The site counts page views and page leaves in PostHog (EU), nothing else: no autocapture, no recordings, no accounts. The browser sends them to `/ingest` on the same domain, and the worker passes them on.
+
+Analytics are off without the build variable `NEXT_PUBLIC_POSTHOG_KEY` (the project key): posthog-js does not start, there is no cookie banner and the site runs as before. Set it for the build, for example `NEXT_PUBLIC_POSTHOG_KEY=phc_... pnpm build`.
+
+Before a visitor answers the cookie banner the browser stores nothing; PostHog tells the visits of one day apart by a hash it computes itself. A decline keeps only the answer in `localStorage`. An accept adds a PostHog cookie and PostHog keys in `localStorage` and `sessionStorage`. The page [`/privacy`](https://alxwlw.com/privacy) says it in full.
+
+## Deploy
+
+The site is a Cloudflare Worker with static files (`wrangler.json`): `out/` is served as files, and the script in `worker/index.ts` runs for `/ingest/*`, which it passes on to PostHog, and for a request that finds no file and is not a browser navigation. Workers Builds deploys on a push to `main`: `pnpm build`, then `wrangler deploy`. To run it locally:
+
+```sh
+pnpm build && pnpm exec wrangler dev
+```
 
 ## License
 

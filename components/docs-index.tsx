@@ -9,6 +9,7 @@ export function DocsIndex({ products }: { products: readonly Product[] }) {
 	return (
 		<div className="site-page-head">
 			<Prompt command="ls docs/" />
+			<h1>docs</h1>
 			<ul className="docs-index">
 				{products.map((product) => (
 					<li key={product.slug}>

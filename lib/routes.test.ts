@@ -68,6 +68,7 @@ describe('STATIC_ROUTES', () => {
 		expect(STATIC_ROUTES).toEqual([
 			'/',
 			'/about',
+			'/privacy',
 			'/projects',
 			'/blog',
 			'/docs',

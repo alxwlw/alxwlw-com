@@ -84,4 +84,11 @@ describe('DocsIndex', () => {
 		]);
 		expect(html).toContain('ls docs/');
 	});
+
+	it('has one heading, after the prompt line', () => {
+		const html = render(DocsIndex, { products: PRODUCTS });
+		expect(html).toContain('<h1>docs</h1>');
+		expect(html.split('<h1').length - 1).toBe(1);
+		expect(html.indexOf('ls docs/')).toBeLessThan(html.indexOf('<h1>docs</h1>'));
+	});
 });

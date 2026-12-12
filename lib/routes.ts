@@ -10,6 +10,7 @@ export const SEARCH_INDEX_PATH = '/search.json';
 export const STATIC_ROUTES: readonly string[] = [
 	'/',
 	'/about',
+	'/privacy',
 	'/projects',
 	'/blog',
 	'/docs',

@@ -5,6 +5,7 @@ import './global.css';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { ReactNode } from 'react';
 
+import { Analytics } from '@/components/analytics';
 import { ROOT_METADATA } from '@/lib/root-metadata';
 import { SEARCH_INDEX_PATH } from '@/lib/routes';
 
@@ -20,6 +21,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 				>
 					{children}
 				</RootProvider>
+				<Analytics />
 			</body>
 		</html>
 	);

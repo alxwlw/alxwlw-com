@@ -9,6 +9,7 @@ export const SITE: {
 	url: 'https://alxwlw.com',
 	description: 'Small open-source tools for people who run their own infrastructure.',
 	github: 'https://github.com/alxwlw',
+	bluesky: 'https://bsky.app/profile/alxwlw.bsky.social',
 };
 
 export function absoluteUrl(path: string): string {

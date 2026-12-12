@@ -127,6 +127,20 @@ describe('theme', () => {
 		expect(row).toMatch(/flex-wrap:\s*wrap/);
 	});
 
+	it('sets the product switcher list in the mono face', () => {
+		expect(block(css, "[data-radix-popper-content-wrapper] [role='dialog']")).toMatch(
+			/font-family:\s*var\(--font-mono\)/,
+		);
+	});
+
+	it('frames a docs image, so that a white screenshot keeps its edge on the light page', () => {
+		expect(block(css, '#nd-page .prose img')).toMatch(/border:\s*1px solid var\(--site-line\)/);
+	});
+
+	it('keeps the cookie banner above the header and the side menu (40) and below the search dialog and the popovers (50)', () => {
+		expect(block(css, '.site-consent')).toMatch(/z-index:\s*45;/);
+	});
+
 	it('opens dark first, with and without JavaScript', () => {
 		expect(layout).toMatch(/defaultTheme:\s*'dark'/);
 		expect(layout).toMatch(/enableSystem:\s*false/);

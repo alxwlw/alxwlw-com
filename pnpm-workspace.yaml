@@ -3,9 +3,13 @@
 # true: the script fetches or checks a platform binary the tooling needs.
 # false: an optional addon the static export does not use (next/image runs
 # unoptimized, so sharp is never loaded).
+# core-js (posthog-js): its postinstall only prints a donation banner.
+# workerd: the binary that `wrangler dev` runs the worker on.
 allowBuilds:
   esbuild: true
+  workerd: true
   sharp: false
+  core-js: false
 catalogs:
   dev:
     typescript: 6.0.3
