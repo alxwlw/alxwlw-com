@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // posthog-js is replaced: the suite never reaches a network, and the calls are what it pins.
 const posthog = vi.hoisted(() => ({
@@ -19,6 +19,10 @@ async function load() {
 	vi.resetModules();
 	return import('@/lib/analytics');
 }
+
+afterEach(() => {
+	vi.unstubAllEnvs();
+});
 
 beforeEach(() => {
 	posthog.__loaded = false;
@@ -57,8 +61,10 @@ describe('analytics', () => {
 	});
 
 	it('takes the key of the build, empty when there is none', async () => {
-		const { ANALYTICS_KEY } = await load();
-		expect(ANALYTICS_KEY).toBe('');
+		vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', undefined);
+		expect((await load()).ANALYTICS_KEY).toBe('');
+		vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_build');
+		expect((await load()).ANALYTICS_KEY).toBe('phc_build');
 	});
 
 	it('stays off without a key', async () => {
@@ -117,6 +123,7 @@ describe('analytics', () => {
 
 	describe('shouldAskConsent', () => {
 		it('does not ask without a key', async () => {
+			vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', undefined);
 			const { shouldAskConsent } = await load();
 			// Reaches the key of the build, which is empty here.
 			expect(shouldAskConsent()).toBe(false);
