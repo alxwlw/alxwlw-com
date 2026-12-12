@@ -34,7 +34,8 @@ export function Privacy() {
 			<p>
 				PostHog keeps a random identifier in a cookie and in the local and session storage of your
 				browser, so visits on different days count as one visitor. It also keeps the approximate
-				place your IP address points to: the country, the region, the city and the postal code.
+				place your IP address points to: the country, the region, the city, the postal code and the
+				coordinates of that place.
 			</p>
 			<h2>What else is stored</h2>
 			<p>The colour theme, once you switch it. It stays in local storage and is sent nowhere.</p>
