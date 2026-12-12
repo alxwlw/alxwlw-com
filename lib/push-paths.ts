@@ -22,7 +22,7 @@ export function pushPaths(workflow: string): readonly string[] | undefined {
 
 /**
  * Whether a path is covered by the patterns of a push `paths` filter, read as GitHub reads it within a subset:
- * `**` is any characters including `/`, `*` any characters but `/`, a leading `!` excludes, and the last pattern
+ * `**` is any characters including `/` (a `**` followed by `/` also matches no directory at all, so `**` + `/a.md` covers `a.md`), `*` any characters but `/`, a leading `!` excludes, and the last pattern
  * that matches decides. Any other character (`?`, `+`, `[`, `]`, `.`) is literal.
  */
 export function matchesPushPaths(path: string, patterns: readonly string[]): boolean {
@@ -32,6 +32,7 @@ export function matchesPushPaths(path: string, patterns: readonly string[]): boo
 		const body = negated ? pattern.slice(1) : pattern;
 		const source = body
 			.replace(/[.+?^${}()|[\]\\*]/g, '\\$&')
+			.replaceAll('\\*\\*/', '(?:.*/)?')
 			.replaceAll('\\*\\*', '.*')
 			.replaceAll('\\*', '[^/]*');
 		if (new RegExp(`^${source}$`).test(path)) included = !negated;

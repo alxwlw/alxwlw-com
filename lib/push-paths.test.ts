@@ -38,6 +38,15 @@ it.each([
 	['docs/images/private/x.png', ['docs/images/**', '!docs/images/private/**'], false],
 	['a.md', ['!a.md', 'a.md'], true],
 	['a.md', [], false],
+	['a?.md', ['a?.md'], true],
+	['a.md', ['a?.md'], false],
+	['aa.md', ['a+.md'], false],
+	['a.md', ['[ab].md'], false],
+	['b', ['a|b'], false],
+	['(x', ['(x'], true],
+	['docs/README.md', ['docs/**/*.md'], true],
+	['README.md', ['**/README.md'], true],
+	['docs/hello.md', ['**/docs/**'], true],
 ])('matches %s against %j: %s', (path, patterns, expected) => {
 	expect(matchesPushPaths(path, patterns)).toBe(expected);
 });

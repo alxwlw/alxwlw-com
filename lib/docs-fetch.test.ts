@@ -474,6 +474,38 @@ it('fails with missing-workflow when the workflow has no push paths', () => {
 		'.github/workflows/site-docs.yml: missing-workflow: no list on.push.paths',
 	);
 });
+it('names the first uncovered file of the map, in the order of the map', () => {
+	const dir = repo({ ...FILES, '.github/workflows/site-docs.yml': workflow('docs/images/**') });
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'missing-push-path',
+		'.github/workflows/site-docs.yml: missing-push-path: README.md',
+	);
+});
+it('names the first uncovered image in the order of first appearance', () => {
+	const dir = repo({
+		...FILES,
+		'README.md': '# Acme\n\n![b](pics/b.png)\n\n![a](pics/a.png)\n\n[guide](GUIDE.md)\n',
+		'packages/kit/README.md': '# @acme/kit\n',
+		'pics/a.png': 'a',
+		'pics/b.png': 'b',
+		'.github/workflows/site-docs.yml': workflow('*.md', 'packages/**'),
+	});
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'missing-push-path',
+		'.github/workflows/site-docs.yml: missing-push-path: pics/b.png',
+	);
+});
+it('fails with missing-workflow when the workflow path is a directory', () => {
+	const { '.github/workflows/site-docs.yml': _gone, ...rest } = FILES;
+	const dir = repo({ ...rest, '.github/workflows/site-docs.yml/x': 'x' });
+	expectDocsError(
+		() => writeProductDocs(ACME, { dir, ref: 'main' }, out()),
+		'missing-workflow',
+		'.github/workflows/site-docs.yml: missing-workflow: not a regular file in the source',
+	);
+});
 it('writes nothing of a product whose push paths fall short', () => {
 	const target = out();
 	const dir = repo({ ...FILES, '.github/workflows/site-docs.yml': workflow('README.md') });
