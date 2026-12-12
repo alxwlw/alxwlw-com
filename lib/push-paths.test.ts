@@ -17,6 +17,7 @@ it('reads the push paths of a workflow whose trigger key is on', () => {
 });
 it.each([
 	['no push trigger', 'on:\n  pull_request:\n'],
+	['a push trigger with no value', 'on:\n  push:\n'],
 	['push without paths', 'on:\n  push:\n    branches: [main]\n'],
 	['paths that are not a list of strings', 'on:\n  push:\n    paths: README.md\n'],
 	['a list holding a number', 'on:\n  push:\n    paths: [1]\n'],
