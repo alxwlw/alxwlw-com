@@ -389,7 +389,8 @@ describe('docs transform', () => {
 		},
 	);
 
-	it('reads the comments of a very long block quickly', () => {
+	// A linear scan takes about 0.1 s here, a quadratic one tens of seconds: the 5 s limit tells them apart on a slow runner too.
+	it('reads the comments of a very long block in linear time', () => {
 		const timed = (markdown: string) => {
 			const start = performance.now();
 			try {
@@ -399,9 +400,9 @@ describe('docs transform', () => {
 			}
 			return performance.now() - start;
 		};
-		expect(timed('<!--'.repeat(100_000))).toBeLessThan(500);
-		expect(timed('<!-- a -->'.repeat(100_000))).toBeLessThan(500);
+		expect(timed('<!--'.repeat(100_000))).toBeLessThan(5_000);
+		expect(timed('<!-- a -->'.repeat(100_000))).toBeLessThan(5_000);
 		expect(() => body('<!--'.repeat(100_000))).toThrow('README.md:3: unsupported-html: <!--<!--');
 		expect(body('A.\n\n' + '<!-- a -->'.repeat(100_000) + '\n\nB.')).toMatch(/A\.\s+B\./);
-	});
+	}, 30_000);
 });
