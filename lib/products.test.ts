@@ -62,7 +62,9 @@ describe('PRODUCTS', () => {
 	it('holds no forbidden word', () => {
 		const text = JSON.stringify(PRODUCTS);
 		const patterns = [...FORBIDDEN, ...denylistFromEnv(process.env.EXPORT_CHECK_DENYLIST)];
-		for (const pattern of patterns) expect(text).not.toMatch(pattern);
+		// A failed assertion prints its operands and the CI log is public: compare a count, never the pattern.
+		const found = patterns.filter((pattern) => pattern.test(text));
+		expect(found.length).toBe(0);
 	});
 
 	it('shows a terminal product the commands of its install block', () => {
