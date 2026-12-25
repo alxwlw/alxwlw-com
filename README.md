@@ -26,7 +26,7 @@ pnpm build
 
 `pnpm docs:fetch` loads the docs of the products for `pnpm dev` (see [Docs of the products](#docs-of-the-products)). `pnpm build` does it first, so it needs the network. It writes the site to `out/` and then checks it: every expected page is there, links and fragments resolve, ids are unique, and no forbidden string is in an html, xml, txt, json, svg, js, css or webmanifest file of the export outside `_next/`. The check reads an optional list of extra forbidden words (separated by commas or new lines) from `EXPORT_CHECK_DENYLIST`; without it only the built-in patterns run.
 
-`moon run :lint :format :typecheck :test` runs the checks of the repository: lint, format, types and tests. The version of moon comes from `.prototools`, and each task calls a script of `package.json`.
+`moon run :lint :format :typecheck :test` runs the checks of the repository: lint, format, types and tests. The version of moon comes from `.prototools`, and each task calls a script of `package.json`. CI runs the same four tasks in `gates` (the shared workflow of `alxwlw/stack`) on a push to `main` and on a pull request that is not a draft; `ci.yml` builds the site and runs the test of the product data once more, with the secret `EXPORT_CHECK_DENYLIST`.
 
 ## Add a product
 
