@@ -1,0 +1,15 @@
+# The shared workflow skips a draft pull request, so `types` needs ready_for_review. No secrets are passed.
+name: gates
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  gates:
+    uses: alxwlw/stack/.github/workflows/gates.yml@v1

@@ -1,0 +1,22 @@
+layer: 'application'
+language: 'typescript'
+fileGroups:
+  # The tests read files all over the tree (app/, content/blog/, public/, wrangler.json), so a list
+  # per task would drift from them silently. `**/*` leaves out what git ignores.
+  all:
+    - '**/*'
+tasks:
+  lint:
+    command: 'pnpm run lint'
+    inputs: ['@group(all)']
+  format:
+    command: 'pnpm run format:check'
+    inputs: ['@group(all)']
+  typecheck:
+    command: 'pnpm run typecheck'
+    inputs: ['@group(all)']
+  # lib/products.test.ts also reads EXPORT_CHECK_DENYLIST. The variable is not an input, because moon
+  # stores its value in .moon/cache as plain text: a run with it goes through vitest directly.
+  test:
+    command: 'pnpm run test'
+    inputs: ['@group(all)']

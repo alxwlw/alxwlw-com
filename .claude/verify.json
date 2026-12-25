@@ -3,12 +3,12 @@
 	"base": "main",
 	"push": "required",
 	"setup": "pnpm install --frozen-lockfile",
-	"projects": [{ "name": "site", "path": "." }],
+	"projects": "moon",
 	"workspace": ["pnpm exec stack check", "pnpm build"],
 	"project": {
-		"lint": "pnpm lint",
-		"format": "pnpm format:check",
-		"typecheck": "pnpm typecheck",
-		"test": "pnpm test"
+		"lint": "moon run {project}:lint",
+		"format": "moon run {project}:format",
+		"typecheck": "moon run {project}:typecheck",
+		"test": "moon run {project}:test"
 	}
 }

@@ -19,11 +19,9 @@ jobs:
         with:
           fetch-depth: 0
       - uses: alxwlw/stack/.github/actions/setup@v1
-      - run: pnpm exec stack check
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      - run: pnpm test
+      # The gates workflow has no secret: without it this file checks only the built-in patterns.
+      - name: product data against the denylist
+        run: pnpm exec vitest run lib/products.test.ts
       - run: pnpm build
       - name: build the worker script and read its configuration, without a login
         run: pnpm exec wrangler deploy --dry-run --outdir .wrangler/dry-run
