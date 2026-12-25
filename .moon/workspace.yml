@@ -1,0 +1,7 @@
+# moon is a thin layer here: the commands and their arguments stay in package.json.
+projects:
+  sources:
+    root: '.'
+vcs:
+  defaultBranch: 'main'
+  provider: 'github'

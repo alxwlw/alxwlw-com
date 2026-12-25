@@ -9,3 +9,4 @@ next-env.d.ts
 content/docs/
 public/docs-assets/
 .wrangler/
+.moon/cache/
