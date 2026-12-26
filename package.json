@@ -19,7 +19,7 @@
 		"fumadocs-core": "16.7.4",
 		"fumadocs-mdx": "14.2.11",
 		"fumadocs-ui": "16.7.4",
-		"js-yaml": "^4.3.3",
+		"js-yaml": "^5.0.0",
 		"lucide-react": "^0.577.0",
 		"next": "16.4.5",
 		"posthog-js": "1.458.0",
