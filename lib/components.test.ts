@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import { type ComponentProps, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { readFileSync } from 'node:fs';
 import { ButtonLink } from '@/components/button-link';
 import { Footer } from '@/components/footer';
 import { Prompt } from '@/components/prompt';
