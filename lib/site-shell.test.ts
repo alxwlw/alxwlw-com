@@ -44,9 +44,12 @@ describe('the search of the docs', () => {
 			true,
 		);
 		const layout = readFileSync(new URL('../app/layout.tsx', import.meta.url), 'utf8');
-		expect(live(layout, "search={{ options: { type: 'static', api: SEARCH_INDEX_PATH } }}")).toBe(
-			true,
-		);
+		expect(
+			live(
+				layout,
+				'search={{ SearchDialog: StaticSearchDialog, options: { api: SEARCH_INDEX_PATH } }}',
+			),
+		).toBe(true);
 		expect(layout).not.toContain('enabled: false');
 	});
 });

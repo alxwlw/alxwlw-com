@@ -128,7 +128,7 @@ describe('theme', () => {
 	});
 
 	it('sets the product switcher list in the mono face', () => {
-		expect(block(css, "[data-radix-popper-content-wrapper] [role='dialog']")).toMatch(
+		expect(block(css, "[data-base-ui-portal] > [data-side] > [role='dialog']")).toMatch(
 			/font-family:\s*var\(--font-mono\)/,
 		);
 	});

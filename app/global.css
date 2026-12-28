@@ -625,8 +625,9 @@ a.site-more:hover {
 	font-family: var(--font-mono);
 }
 
-/* The open product switcher is drawn by Radix outside #nd-sidebar: its list is mono too. */
-[data-radix-popper-content-wrapper] [role='dialog'] {
+/* The open product switcher is drawn by Base UI outside #nd-sidebar: its list is mono too. A popover sits in a positioner
+   with `data-side`; the search dialog has none and keeps its face. */
+[data-base-ui-portal] > [data-side] > [role='dialog'] {
 	font-family: var(--font-mono);
 }
 

@@ -9,8 +9,7 @@
 		"resolveJsonModule": true,
 		"plugins": [{ "name": "next" }],
 		"paths": {
-			"@/*": ["./*"],
-			"collections/*": ["./.source/*"]
+			"@/*": ["./*"]
 		}
 	},
 	"include": [
