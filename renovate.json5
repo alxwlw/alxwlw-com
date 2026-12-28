@@ -8,4 +8,20 @@
 		'github>alxwlw/canon//renovate/canon.json5#v1',
 		'github>alxwlw/canon//renovate/automerge.json5#v1',
 	],
+	packageRules: [
+		{
+			description: 'fumadocs-ui pins fumadocs-core exactly, and fumadocs-mdx reads its files: apart, each PR fails',
+			matchPackageNames: ['fumadocs-core', 'fumadocs-mdx', 'fumadocs-ui'],
+			groupName: 'fumadocs',
+			separateMajorMinor: false,
+		},
+		{
+			description: 'npm minors that the automerge preset leaves to a person go in one group: apart, they conflict in package.json. Majors stay apart',
+			matchManagers: ['npm'],
+			matchUpdateTypes: ['minor'],
+			matchDepTypes: ['!devDependencies'],
+			matchPackageNames: ['!fumadocs-core', '!fumadocs-mdx', '!fumadocs-ui'],
+			groupName: 'minor',
+		},
+	],
 }

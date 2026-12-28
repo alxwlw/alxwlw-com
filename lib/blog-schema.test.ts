@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { blog } from '@/source.config';
+import { blogSchema } from './blog-schema';
 
 const valid = { title: 'T', description: 'D', date: '2026-12-02' };
-const schema = blog.schema as unknown as { parse: (value: unknown) => Record<string, unknown> };
+const schema = blogSchema as unknown as { parse: (value: unknown) => Record<string, unknown> };
 
 describe('the schema of a blog post', () => {
 	it('gives a post a date and no draft flag by default', () => {

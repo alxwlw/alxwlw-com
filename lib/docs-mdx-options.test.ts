@@ -1,14 +1,11 @@
 import { remarkImage } from 'fumadocs-core/mdx-plugins';
 import { expect, it } from 'vitest';
 
-import { docs } from '../source.config';
+import { docsMdxOptions } from './docs-mdx-options';
 
 /** The options the docs collection compiles with, as a build asks for them. */
 async function docsOptions() {
-	const options = docs.docs.mdxOptions;
-	if (typeof options !== 'function')
-		throw new Error('the docs collection has no mdxOptions function');
-	return options('bundler');
+	return docsMdxOptions();
 }
 
 it('compiles the images of the docs as paths under public/, never as imports', async () => {

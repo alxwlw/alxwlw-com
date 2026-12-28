@@ -1,13 +1,22 @@
-import { blog } from 'collections/server';
 import { loader } from 'fumadocs-core/source';
-import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
+import { defineCollections } from 'fumadocs-mdx/macro';
 import type { MDXComponents } from 'mdx/types';
 import { createElement, type ReactNode } from 'react';
 
 import { postFromEntry, type PostMeta } from './blog';
+import { blogSchema } from './blog-schema';
+
+const blog = defineCollections({
+	type: 'doc',
+	dir: 'content/blog',
+	// A post is a flat file `<slug>.mdx`; `publishedSlugs` takes exactly these files.
+	files: ['*.mdx'],
+	async: false,
+	schema: blogSchema,
+});
 
 /** The `/blog` section: the MDX files of `content/blog`. The only module that loads the built collection. */
-const source = loader(toFumadocsSource(blog, []), { baseUrl: '/blog' });
+const source = loader(blog.toFumadocsSource(), { baseUrl: '/blog' });
 
 /** Every post of the collection, drafts included. */
 export function allPosts(): PostMeta[] {

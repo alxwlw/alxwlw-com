@@ -1,12 +1,20 @@
-import { docs } from 'collections/server';
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { loader } from 'fumadocs-core/source';
 import type { TOCItemType } from 'fumadocs-core/toc';
+import { defineDocs } from 'fumadocs-mdx/macro';
 import type { MDXComponents } from 'mdx/types';
 import { createElement, type ReactNode } from 'react';
 
+import { docsMdxOptions } from './docs-mdx-options';
 import { docsLabels, docsOrigin, labelTree } from './docs-tree';
 import { type Product, PRODUCTS } from './products';
+
+// The docs of the products: `.md` pages and `meta.json` files, written by the fetch step before a build. Every page
+// loads upfront: a static export renders them all.
+const docs = defineDocs({
+	dir: 'content/docs',
+	docs: { async: false, mdxOptions: docsMdxOptions },
+});
 
 /** The `/docs` section: the pages of `content/docs`. The only module that loads the built collection. */
 export const docsSource = loader(docs.toFumadocsSource(), { baseUrl: '/docs' });

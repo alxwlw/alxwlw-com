@@ -29,7 +29,7 @@ function isDraft(source: string): boolean {
 
 /**
  * The slugs of the published posts of a directory, read from the files: a post is a flat `<slug>.mdx` file
- * and nothing else (the collection takes exactly these, see `source.config.ts`), published unless its
+ * and nothing else (the collection takes exactly these, see `blog-source.ts`), published unless its
  * frontmatter says `draft: true`. A directory that is missing or holds none gives `[]`. The export check runs
  * outside the bundler, so this does not use the collection; it is an independent count of what the build
  * must emit.
