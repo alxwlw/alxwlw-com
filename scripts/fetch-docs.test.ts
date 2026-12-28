@@ -85,13 +85,14 @@ it('writes the docs of every product from local directories and exits 0', () => 
 	expect(result.code).toBe(0);
 	expect(result.stdout.trim().split('\n')).toEqual([
 		'docs ok: cc-switch-web pages=2 images=0 ref=main local',
-		'docs ok: stack pages=6 images=0 ref=main local',
+		'docs ok: stack pages=4 images=0 ref=main local',
+		'docs ok: canon pages=4 images=0 ref=main local',
 		'docs ok: wf-sync pages=1 images=0 ref=main local',
 		'docs ok: plane-bridge pages=8 images=0 ref=main local',
 	]);
-	expect(existsSync(join(cwd, 'content/docs/stack/packages/tsconfig.md'))).toBe(true);
+	expect(existsSync(join(cwd, 'content/docs/canon/packages/tsconfig.md'))).toBe(true);
 	expect(JSON.parse(readFileSync(join(cwd, 'content/docs/meta.json'), 'utf8'))).toEqual({
-		pages: ['cc-switch-web', 'stack', 'wf-sync', 'plane-bridge'],
+		pages: ['cc-switch-web', 'stack', 'canon', 'wf-sync', 'plane-bridge'],
 	});
 });
 
@@ -113,7 +114,7 @@ it('prints the first seven characters of the commit of a local clone', () => {
 	const result = run(cwd, env);
 	expect(result.code).toBe(0);
 	expect(result.stdout).toContain(
-		`docs ok: stack pages=6 images=0 ref=${commit.slice(0, 7)} local\n`,
+		`docs ok: stack pages=4 images=0 ref=${commit.slice(0, 7)} local\n`,
 	);
 });
 

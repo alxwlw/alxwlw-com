@@ -16,12 +16,18 @@ function product(slug: string): Product {
 	return found;
 }
 
+/** The markup with the wrappers that keep a flag whole taken off: the commands read as written. */
+function unwrapped(html: string): string {
+	return html.replaceAll(/<span class="site-term-flag">([^<]*)<\/span>/g, '$1');
+}
+
 function count(html: string, needle: string): number {
 	return html.split(needle).length - 1;
 }
 
 const cc = product('cc-switch-web');
 const stack = product('stack');
+const canon = product('canon');
 const wf = product('wf-sync');
 const bridge = product('plane-bridge');
 
@@ -54,12 +60,14 @@ describe('ProductVisual', () => {
 	});
 
 	it('draws a terminal product as a named terminal and no image', () => {
-		const html = renderToStaticMarkup(
-			createElement(ProductVisual, { product: stack, placement: 'card' }),
+		const html = unwrapped(
+			renderToStaticMarkup(createElement(ProductVisual, { product: stack, placement: 'card' })),
 		);
 		expect(html).toContain('role="group"');
 		expect(html).toContain('aria-label="stack commands"');
-		expect(html).toContain('pnpm add -D @alxwlw/stack');
+		expect(html).toContain(
+			'bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
+		);
 		expect(html).not.toContain('<img');
 	});
 
@@ -93,6 +101,7 @@ describe('ProductCard', () => {
 		expect(card(cc)).toContain('site-span-4');
 		expect(card(bridge)).toContain('site-span-4');
 		expect(card(stack)).toContain('site-span-2');
+		expect(card(canon)).toContain('site-span-2');
 		expect(card(wf)).toContain('site-span-2');
 		expect(card(cc)).not.toContain('site-span-2');
 		expect(card(stack)).not.toContain('site-span-4');
@@ -131,6 +140,13 @@ describe('ProductGrid', () => {
 		const hrefs = [...html.matchAll(/href="(\/projects\/[^"]+)"/g)].map((m) => m[1]);
 		expect(hrefs).toEqual(PRODUCTS.map((p) => `/projects/${p.slug}`));
 	});
+
+	it('fills every row of six columns: a card that does not fit the rest of a row takes that rest', () => {
+		const html = renderToStaticMarkup(createElement(ProductGrid));
+		const spans = [...html.matchAll(/site-span-(\d)/g)].map((m) => Number(m[1]));
+		// cc-switch-web + stack, then canon + wf-sync + plane-bridge.
+		expect(spans).toEqual([4, 2, 2, 2, 2]);
+	});
 });
 
 describe('home page', () => {
@@ -149,7 +165,7 @@ describe('home page', () => {
 		expect(html).toMatch(/<a [^>]*class="site-btn site-btn-primary"[^>]*>browse projects<\/a>/);
 	});
 
-	it('has the buttons to the catalogue and to the docs, in that order, and lists the four products', () => {
+	it('has the buttons to the catalogue and to the docs, in that order, and lists the five products', () => {
 		expect(html).toMatch(/<a [^>]*href="\/projects"[^>]*>browse projects<\/a>/);
 		expect(html).toMatch(
 			/href="\/projects"[^>]*>browse projects<.*href="\/docs"[^>]*>read the docs</s,
@@ -211,7 +227,7 @@ describe('product page', () => {
 	});
 
 	it('names the install steps and shows them in a terminal', () => {
-		const html = page(wf);
+		const html = unwrapped(page(wf));
 		expect(html).toContain('aria-label="wf-sync install"');
 		expect(html).toContain('docker compose run --rm wf-sync dry-run');
 		expect(html).toContain('config.yaml: keep the connectors you use');
@@ -259,15 +275,16 @@ describe('product page', () => {
 	});
 
 	it('draws one terminal for a product whose picture is a terminal: the install block', () => {
-		for (const product of [stack, wf]) {
+		for (const product of [stack, canon, wf]) {
 			const html = page(product);
 			expect(count(html, 'role="group"')).toBe(1);
 			expect(html).toContain(`aria-label="${product.name} install"`);
 			expect(html).not.toContain(`${product.name} commands`);
 		}
-		expect(count(page(stack), 'npx stack sync')).toBe(1);
+		expect(count(page(stack), 'stack-engine create')).toBe(1);
+		expect(count(page(canon), 'npx stack sync')).toBe(1);
 		expect(count(page(wf), 'docker compose up -d')).toBe(1);
-		expect(count(page(wf), 'docker compose run --rm wf-sync dry-run')).toBe(1);
+		expect(count(unwrapped(page(wf)), 'docker compose run --rm wf-sync dry-run')).toBe(1);
 	});
 
 	it('keeps the picture and the install block of a product with a screenshot', () => {

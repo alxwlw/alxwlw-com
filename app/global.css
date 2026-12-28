@@ -205,6 +205,9 @@ samp,
 .site-term-command-sign {
 	color: var(--site-fill);
 }
+.site-term-flag {
+	white-space: nowrap;
+}
 .site-term-comment {
 	color: var(--site-term-dim);
 }

@@ -7,8 +7,14 @@ import { getStartedHref, type Product } from '@/lib/products';
  * A catalogue card. The name is the link to the product page and stretches over the whole card;
  * `docs →` is a second link above it, so no link sits inside another.
  */
-export function ProductCard({ product }: { product: Product }) {
-	const span = product.visual.kind === 'screenshot' ? 4 : 2;
+export function ProductCard({
+	product,
+	span = product.visual.kind === 'screenshot' ? 4 : 2,
+}: {
+	product: Product;
+	/** Columns of the six-column grid; without it, those of the picture's kind. */
+	span?: number;
+}) {
 	return (
 		<article className={`site-card site-span-${span}`}>
 			<ProductVisual product={product} placement="card" />

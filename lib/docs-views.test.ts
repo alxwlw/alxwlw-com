@@ -79,6 +79,7 @@ describe('DocsIndex', () => {
 		expect(links).toEqual([
 			'/docs/cc-switch-web',
 			'/docs/stack',
+			'/docs/canon',
 			'/docs/wf-sync',
 			'/docs/plane-bridge',
 		]);
