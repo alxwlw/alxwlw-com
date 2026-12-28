@@ -7,16 +7,18 @@ const ACME = { slug: 'acme', repo: 'acme/widgets', branch: 'main' };
 const page = (file: string, slug: string) => ({ file, slug });
 
 describe('docs maps', () => {
-	it('gives every page of the four maps its address, in the order of the list and of each map', () => {
+	it('gives every page of the five maps its address, in the order of the list and of each map', () => {
 		expect(docsRoutes(PRODUCTS)).toEqual([
 			'/docs/cc-switch-web',
 			'/docs/cc-switch-web/deploy',
 			'/docs/stack',
 			'/docs/stack/glossary',
 			'/docs/stack/release',
-			'/docs/stack/packages/oxlint-config',
 			'/docs/stack/packages/repo-rules',
-			'/docs/stack/packages/tsconfig',
+			'/docs/canon',
+			'/docs/canon/release',
+			'/docs/canon/packages/oxlint-config',
+			'/docs/canon/packages/tsconfig',
 			'/docs/wf-sync',
 			'/docs/plane-bridge',
 			'/docs/plane-bridge/integrations/plane-hooks',
@@ -42,13 +44,19 @@ describe('docs maps', () => {
 			slugs: ['stack', 'release'],
 			url: '/docs/stack/release',
 		});
-		expect(stack[5]).toEqual({
-			file: 'packages/tsconfig/README.md',
-			slugs: ['stack', 'packages', 'tsconfig'],
-			url: '/docs/stack/packages/tsconfig',
-			label: 'tsconfig',
+		expect(stack[3]).toEqual({
+			file: 'packages/repo-rules/README.md',
+			slugs: ['stack', 'packages', 'repo-rules'],
+			url: '/docs/stack/packages/repo-rules',
+			label: 'repo-rules',
 			section: 'packages',
 		});
+		expect(docsPages(getProduct('canon')!).map((p) => [p.file, p.url, p.label])).toEqual([
+			['README.md', '/docs/canon', 'Overview'],
+			['docs/release.md', '/docs/canon/release', undefined],
+			['packages/oxlint-config/README.md', '/docs/canon/packages/oxlint-config', 'oxlint-config'],
+			['packages/tsconfig/README.md', '/docs/canon/packages/tsconfig', 'tsconfig'],
+		]);
 		expect(docsPages(getProduct('wf-sync')!)).toEqual([
 			{
 				file: 'apps/wf-sync/README.md',
@@ -59,7 +67,7 @@ describe('docs maps', () => {
 		]);
 	});
 
-	it('finds no problem in the four maps', () => {
+	it('finds no problem in the five maps', () => {
 		expect(PRODUCTS.flatMap(mapProblems)).toEqual([]);
 	});
 

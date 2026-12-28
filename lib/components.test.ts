@@ -2,6 +2,7 @@ import { type ComponentProps, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { readFileSync } from 'node:fs';
 import { ButtonLink } from '@/components/button-link';
 import { Footer } from '@/components/footer';
 import { Prompt } from '@/components/prompt';
@@ -65,6 +66,25 @@ describe('TerminalBlock', () => {
 		expect(html).not.toContain('$</span> done');
 		expect(html.match(/site-term-command-sign/g)).toHaveLength(1);
 		expect(html.match(/site-term-comment/g)).toHaveLength(1);
+	});
+
+	it('keeps a long flag of a command in one piece, and nothing else', () => {
+		const flags = renderToStaticMarkup(
+			createElement(TerminalBlock, {
+				label: 'a',
+				lines: [
+					{ kind: 'command', text: 'make it --dry-run -d a-b --repo x' },
+					{ kind: 'output', text: 'done --quietly' },
+				],
+			}),
+		);
+		expect(
+			[...flags.matchAll(/<span class="site-term-flag">([^<]*)<\/span>/g)].map((m) => m[1]),
+		).toEqual(['--dry-run', '--repo']);
+		expect(flags.replaceAll(/<[^>]*>/g, '')).toContain('$ make it --dry-run -d a-b --repo x');
+		expect(readFileSync('app/global.css', 'utf8')).toMatch(
+			/\.site-term-flag\s*\{\s*white-space:\s*nowrap;\s*\}/,
+		);
 	});
 
 	it('names the block with its label', () => {

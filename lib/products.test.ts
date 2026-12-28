@@ -7,13 +7,22 @@ import { denylistFromEnv, FORBIDDEN } from './export-check';
 import { getProduct, getStartedHref, PRODUCTS, repoUrl } from './products';
 
 describe('PRODUCTS', () => {
-	it('lists the four products in the order of the home page', () => {
+	it('lists the five products in the order of the home page', () => {
 		expect(PRODUCTS.map((p) => p.slug)).toEqual([
 			'cc-switch-web',
 			'stack',
+			'canon',
 			'wf-sync',
 			'plane-bridge',
 		]);
+	});
+
+	it('takes the code of canon from the main branch of its own repository', () => {
+		expect(getProduct('canon')).toMatchObject({
+			name: 'canon',
+			repo: 'alxwlw/canon',
+			branch: 'main',
+		});
 	});
 
 	it('finds a product by its slug and nothing by a foreign one', () => {
@@ -37,6 +46,7 @@ describe('PRODUCTS', () => {
 		expect(PRODUCTS.map(getStartedHref)).toEqual([
 			'/docs/cc-switch-web',
 			'/docs/stack',
+			'/docs/canon',
 			'/docs/wf-sync',
 			'/docs/plane-bridge',
 		]);
@@ -69,9 +79,9 @@ describe('PRODUCTS', () => {
 
 	it('shows a terminal product the commands of its install block', () => {
 		const visual = (slug: string) => getProduct(slug)!.visual;
-		const stack = getProduct('stack')!;
-		// stack: the install lines as they are; wf-sync: the same without its comment line.
-		expect(visual('stack')).toEqual({ kind: 'terminal', lines: stack.install });
+		// stack and canon: the install lines as they are; wf-sync: the same without its comment line.
+		expect(visual('stack')).toEqual({ kind: 'terminal', lines: getProduct('stack')!.install });
+		expect(visual('canon')).toEqual({ kind: 'terminal', lines: getProduct('canon')!.install });
 		const wf = getProduct('wf-sync')!;
 		expect(wf.install.some((line) => line.kind === 'comment')).toBe(true);
 		expect(visual('wf-sync')).toEqual({
@@ -129,6 +139,9 @@ describe('install blocks', () => {
 			'# then open http://localhost:18766',
 		]);
 		expect(written('stack')).toEqual([
+			'$ bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
+		]);
+		expect(written('canon')).toEqual([
 			'$ pnpm add -D @alxwlw/stack',
 			'$ npx stack init --profile node',
 			'$ npx stack sync',
@@ -156,6 +169,7 @@ describe('tags', () => {
 		expect(PRODUCTS.map((p) => [p.slug, p.tags])).toEqual([
 			['cc-switch-web', ['MIT', 'self-hosted']],
 			['stack', ['MIT', 'CLI']],
+			['canon', ['MIT', 'CLI']],
 			['wf-sync', ['MIT', 'Bun']],
 			['plane-bridge', ['MIT', 'self-hosted']],
 		]);
@@ -172,6 +186,11 @@ const WRITTEN_COPY = [
 	},
 	{
 		slug: 'stack',
+		tagline: 'Build a toolchain canon of your own: the engine, CI workflows and releases.',
+		lede: 'The engine behind a toolchain canon. One command creates a repository for your files, pinned versions and rules; shared workflows check it, release it and open a pull request in every repository you keep in line.',
+	},
+	{
+		slug: 'canon',
 		tagline: 'Toolchain canon: pinned versions, lint and tsconfig presets, a sync CLI.',
 		lede: 'Toolchain canon for a family of repositories: one source of truth for lint/format config, tsconfig presets, CI workflows, moon task definitions and pinned dependency versions, kept in sync by a small CLI instead of copy-pasted by hand.',
 	},
@@ -220,5 +239,6 @@ describe('copy', () => {
 			'A Plane work item whose activity shows the plane-hooks bot moving it to In Progress and to Done',
 		);
 		expect(alt('stack')).toBeUndefined();
+		expect(alt('canon')).toBeUndefined();
 	});
 });

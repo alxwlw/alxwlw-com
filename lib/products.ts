@@ -64,6 +64,12 @@ const command = (text: string): TerminalLine => ({ kind: 'command', text });
 const comment = (text: string): TerminalLine => ({ kind: 'comment', text });
 
 const STACK_INSTALL = [
+	command(
+		'bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
+	),
+] as const;
+
+const CANON_INSTALL = [
 	command('pnpm add -D @alxwlw/stack'),
 	command('npx stack init --profile node'),
 	command('npx stack sync'),
@@ -126,8 +132,8 @@ export const PRODUCTS: readonly Product[] = [
 		name: 'stack',
 		repo: 'alxwlw/stack',
 		branch: 'main',
-		tagline: 'Toolchain canon: pinned versions, lint and tsconfig presets, a sync CLI.',
-		lede: 'Toolchain canon for a family of repositories: one source of truth for lint/format config, tsconfig presets, CI workflows, moon task definitions and pinned dependency versions, kept in sync by a small CLI instead of copy-pasted by hand.',
+		tagline: 'Build a toolchain canon of your own: the engine, CI workflows and releases.',
+		lede: 'The engine behind a toolchain canon. One command creates a repository for your files, pinned versions and rules; shared workflows check it, release it and open a pull request in every repository you keep in line.',
 		tags: ['MIT', 'CLI'],
 		visual: { kind: 'terminal', lines: STACK_INSTALL },
 		install: STACK_INSTALL,
@@ -142,12 +148,37 @@ export const PRODUCTS: readonly Product[] = [
 					slug: 'packages',
 					title: 'Packages',
 					pages: [
+						{ file: 'packages/repo-rules/README.md', slug: 'repo-rules', label: 'repo-rules' },
+					],
+				},
+			],
+		},
+	},
+	{
+		slug: 'canon',
+		name: 'canon',
+		repo: 'alxwlw/canon',
+		branch: 'main',
+		tagline: 'Toolchain canon: pinned versions, lint and tsconfig presets, a sync CLI.',
+		lede: 'Toolchain canon for a family of repositories: one source of truth for lint/format config, tsconfig presets, CI workflows, moon task definitions and pinned dependency versions, kept in sync by a small CLI instead of copy-pasted by hand.',
+		tags: ['MIT', 'CLI'],
+		visual: { kind: 'terminal', lines: CANON_INSTALL },
+		install: CANON_INSTALL,
+		docs: {
+			pages: [
+				{ file: 'README.md', slug: '', label: 'Overview' },
+				{ file: 'docs/release.md', slug: 'release' },
+			],
+			sections: [
+				{
+					slug: 'packages',
+					title: 'Packages',
+					pages: [
 						{
 							file: 'packages/oxlint-config/README.md',
 							slug: 'oxlint-config',
 							label: 'oxlint-config',
 						},
-						{ file: 'packages/repo-rules/README.md', slug: 'repo-rules', label: 'repo-rules' },
 						{ file: 'packages/tsconfig/README.md', slug: 'tsconfig', label: 'tsconfig' },
 					],
 				},
