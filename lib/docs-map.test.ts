@@ -12,6 +12,10 @@ describe('docs maps', () => {
 			'/docs/cc-switch-web',
 			'/docs/cc-switch-web/deploy',
 			'/docs/stack',
+			'/docs/stack/cli',
+			'/docs/stack/rules',
+			'/docs/stack/workflows',
+			'/docs/stack/canon-author',
 			'/docs/stack/glossary',
 			'/docs/stack/release',
 			'/docs/stack/packages/repo-rules',
@@ -39,12 +43,42 @@ describe('docs maps', () => {
 			url: '/docs/stack',
 			label: 'Overview',
 		});
+		expect(stack[1]).toEqual({
+			file: 'docs/cli.md',
+			slugs: ['stack', 'cli'],
+			url: '/docs/stack/cli',
+			label: 'Commands',
+		});
 		expect(stack[2]).toEqual({
+			file: 'docs/rules.md',
+			slugs: ['stack', 'rules'],
+			url: '/docs/stack/rules',
+			label: 'Rule groups',
+		});
+		expect(stack[3]).toEqual({
+			file: 'docs/workflows.md',
+			slugs: ['stack', 'workflows'],
+			url: '/docs/stack/workflows',
+			label: 'Workflows',
+		});
+		expect(stack[4]).toEqual({
+			file: 'docs/canon-author.md',
+			slugs: ['stack', 'canon-author'],
+			url: '/docs/stack/canon-author',
+			label: 'Your own canon',
+		});
+		expect(stack[5]).toEqual({
+			file: 'GLOSSARY.md',
+			slugs: ['stack', 'glossary'],
+			url: '/docs/stack/glossary',
+			label: 'Glossary',
+		});
+		expect(stack[6]).toEqual({
 			file: 'docs/release.md',
 			slugs: ['stack', 'release'],
 			url: '/docs/stack/release',
 		});
-		expect(stack[3]).toEqual({
+		expect(stack[7]).toEqual({
 			file: 'packages/repo-rules/README.md',
 			slugs: ['stack', 'packages', 'repo-rules'],
 			url: '/docs/stack/packages/repo-rules',

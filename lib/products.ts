@@ -140,6 +140,10 @@ export const PRODUCTS: readonly Product[] = [
 		docs: {
 			pages: [
 				{ file: 'README.md', slug: '', label: 'Overview' },
+				{ file: 'docs/cli.md', slug: 'cli', label: 'Commands' },
+				{ file: 'docs/rules.md', slug: 'rules', label: 'Rule groups' },
+				{ file: 'docs/workflows.md', slug: 'workflows', label: 'Workflows' },
+				{ file: 'docs/canon-author.md', slug: 'canon-author', label: 'Your own canon' },
 				{ file: 'GLOSSARY.md', slug: 'glossary', label: 'Glossary' },
 				{ file: 'docs/release.md', slug: 'release' },
 			],
