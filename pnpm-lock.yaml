@@ -7,14 +7,14 @@ settings:
 catalogs:
   dev:
     '@alxwlw/oxlint-config':
-      specifier: 1.29.0
-      version: 1.29.0
+      specifier: 1.29.1
+      version: 1.29.1
     '@alxwlw/stack':
-      specifier: 1.29.0
-      version: 1.29.0
+      specifier: 1.29.1
+      version: 1.29.1
     '@alxwlw/tsconfig':
-      specifier: 1.29.0
-      version: 1.29.0
+      specifier: 1.29.1
+      version: 1.29.1
     '@types/bun':
       specifier: 1.5.0
       version: 1.5.0
@@ -77,13 +77,13 @@ importers:
     devDependencies:
       '@alxwlw/oxlint-config':
         specifier: catalog:dev
-        version: 1.29.0(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
+        version: 1.29.1(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
       '@alxwlw/stack':
         specifier: catalog:dev
-        version: 1.29.0(supports-color@10.2.2)
+        version: 1.29.1(supports-color@10.2.2)
       '@alxwlw/tsconfig':
         specifier: catalog:dev
-        version: 1.29.0
+        version: 1.29.1
       '@tailwindcss/postcss':
         specifier: ^4.2.4
         version: 4.3.5
@@ -157,8 +157,8 @@ packages:
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
 
-  '@alxwlw/oxlint-config@1.29.0':
-    resolution: {integrity: sha512-GZmSQ0GSeRtsz/AEDaMh4bHbWzst3Xb/DIQtPPJnG0MvGEpBvZeX1x8eb6NzQlsglT0klW8/gcXYFAIKmpVGXQ==}
+  '@alxwlw/oxlint-config@1.29.1':
+    resolution: {integrity: sha512-Qew61+L4YoZSQX6GYgaFjBMik/XbwLW+9x/I35cby1Reb1682WChx33ToCVSlndpxZzgEpdm5TBALfhno/Oq1A==}
     peerDependencies:
       oxlint: '>=1.79.0'
       oxlint-tsgolint: '>=0.25.0'
@@ -175,12 +175,12 @@ packages:
     resolution: {integrity: sha512-xbuemra3HL7mM89Pac+brRQkQgyGcn7TvkPc0ilWMGoyJ/LpNl+Boe8e0dzir03Daxo0XwyMsyw7RxHfqokLCg==}
     hasBin: true
 
-  '@alxwlw/stack@1.29.0':
-    resolution: {integrity: sha512-2Ytw6xzH0eApsZj7LlBiOUjAYgR+6iLnZC/g2nzw4G23f18+jUcJBxnHCWpc7wyxFMQdg3B9QgtynznuWdtGDw==}
+  '@alxwlw/stack@1.29.1':
+    resolution: {integrity: sha512-YOzdvftYdchblfbSDmX06PcIRfnZKOmitLQ9PvlLEooGH3wahx5P+vtwCg9wg/uq1xEXFIXF/m3RkKS9eSp6CQ==}
     hasBin: true
 
-  '@alxwlw/tsconfig@1.29.0':
-    resolution: {integrity: sha512-+YbCOuz1Mc3aPfBR+l0DwDQXVjmSJtAyJu+C2ERXoHaA2aWeUATv5zYKA1gInXn7Kcls6ojIGpXusnsHJH4i1w==}
+  '@alxwlw/tsconfig@1.29.1':
+    resolution: {integrity: sha512-BaFOTUhsgMT7HZbcV+BJqYsXYguAmkoWnrMghey3SOJn19tE2nF/jz2I1yJQFGwG7wXnUCCxkwBb/2TqfRR+Tw==}
 
   '@babel/runtime@8.1.8':
     resolution: {integrity: sha512-Ic76uDp4SBqEaSlti7RZxkC7ncrBzYlSVU3ZuSvvDqk2VKMjYBvFPuAYVLC8gXcky9Y4EBK6bLye4chPwLIyWQ==}
@@ -3063,7 +3063,7 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@alxwlw/oxlint-config@1.29.0(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))':
+  '@alxwlw/oxlint-config@1.29.1(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))':
     dependencies:
       '@microsoft/tsdoc': 0.17.1
       '@microsoft/tsdoc-config': 0.18.3
@@ -3084,14 +3084,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@alxwlw/stack@1.29.0(supports-color@10.2.2)':
+  '@alxwlw/stack@1.29.1(supports-color@10.2.2)':
     dependencies:
       '@alxwlw/repo-rules': 1.28.0
       '@alxwlw/stack-engine': 1.28.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  '@alxwlw/tsconfig@1.29.0': {}
+  '@alxwlw/tsconfig@1.29.1': {}
 
   '@babel/runtime@8.1.8': {}
 
