@@ -26,8 +26,8 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@alxwlw/canon": "catalog:dev",
 		"@alxwlw/oxlint-config": "catalog:dev",
-		"@alxwlw/stack": "catalog:dev",
 		"@alxwlw/tsconfig": "catalog:dev",
 		"@tailwindcss/postcss": "^4.2.4",
 		"@types/bun": "catalog:dev",

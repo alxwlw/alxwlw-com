@@ -70,7 +70,7 @@ const STACK_INSTALL = [
 ] as const;
 
 const CANON_INSTALL = [
-	command('pnpm add -D @alxwlw/stack'),
+	command('pnpm add -D --save-catalog-name=dev @alxwlw/canon'),
 	command('npx stack init --profile node'),
 	command('npx stack sync'),
 ] as const;
