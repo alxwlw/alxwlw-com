@@ -142,7 +142,7 @@ describe('install blocks', () => {
 			'$ bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
 		]);
 		expect(written('canon')).toEqual([
-			'$ pnpm add -D @alxwlw/stack',
+			'$ pnpm add -D --save-catalog-name=dev @alxwlw/canon',
 			'$ npx stack init --profile node',
 			'$ npx stack sync',
 		]);
