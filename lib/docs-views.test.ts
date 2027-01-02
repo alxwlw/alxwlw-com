@@ -78,7 +78,7 @@ describe('DocsIndex', () => {
 		const links = [...html.matchAll(/href="(\/docs\/[^"]+)"/g)].map((match) => match[1]);
 		expect(links).toEqual([
 			'/docs/cc-switch-web',
-			'/docs/stack',
+			'/docs/keepcanon',
 			'/docs/canon',
 			'/docs/wf-sync',
 			'/docs/plane-bridge',

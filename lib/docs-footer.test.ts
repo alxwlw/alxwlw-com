@@ -43,7 +43,7 @@ const FOOT = '<footer class="site-foot">';
 const count = (html: string, needle: string) => html.split(needle).length - 1;
 
 async function docsPageHtml() {
-	const element = await DocsPageRoute({ params: Promise.resolve({ slug: ['stack'] }) });
+	const element = await DocsPageRoute({ params: Promise.resolve({ slug: ['keepcanon'] }) });
 	return renderToStaticMarkup(element);
 }
 

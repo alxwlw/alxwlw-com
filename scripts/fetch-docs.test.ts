@@ -85,14 +85,14 @@ it('writes the docs of every product from local directories and exits 0', () => 
 	expect(result.code).toBe(0);
 	expect(result.stdout.trim().split('\n')).toEqual([
 		'docs ok: cc-switch-web pages=2 images=0 ref=main local',
-		'docs ok: stack pages=8 images=0 ref=main local',
+		'docs ok: keepcanon pages=8 images=0 ref=main local',
 		'docs ok: canon pages=4 images=0 ref=main local',
 		'docs ok: wf-sync pages=1 images=0 ref=main local',
 		'docs ok: plane-bridge pages=8 images=0 ref=main local',
 	]);
 	expect(existsSync(join(cwd, 'content/docs/canon/packages/tsconfig.md'))).toBe(true);
 	expect(JSON.parse(readFileSync(join(cwd, 'content/docs/meta.json'), 'utf8'))).toEqual({
-		pages: ['cc-switch-web', 'stack', 'canon', 'wf-sync', 'plane-bridge'],
+		pages: ['cc-switch-web', 'keepcanon', 'canon', 'wf-sync', 'plane-bridge'],
 	});
 });
 
@@ -101,7 +101,7 @@ it('prints the first seven characters of the commit of a local clone', () => {
 	const git = (...args: string[]) =>
 		spawnSync(
 			'git',
-			['-C', dirs.stack!, '-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args],
+			['-C', dirs.keepcanon!, '-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args],
 			{
 				encoding: 'utf8',
 			},
@@ -114,45 +114,45 @@ it('prints the first seven characters of the commit of a local clone', () => {
 	const result = run(cwd, env);
 	expect(result.code).toBe(0);
 	expect(result.stdout).toContain(
-		`docs ok: stack pages=8 images=0 ref=${commit.slice(0, 7)} local\n`,
+		`docs ok: keepcanon pages=8 images=0 ref=${commit.slice(0, 7)} local\n`,
 	);
 });
 
 it('exits 1 and names the product, the file, the line and the cause of a broken link', () => {
 	const { env, dirs } = sources();
-	writeFileSync(join(dirs.stack!, 'README.md'), '# stack\n\n[x](./nope.md)\n');
+	writeFileSync(join(dirs.keepcanon!, 'README.md'), '# keepcanon\n\n[x](./nope.md)\n');
 	const result = run(cwd, env);
 	expect(result.code).toBe(1);
-	expect(result.stderr).toContain('docs error: stack: README.md:3: broken-link: ./nope.md');
+	expect(result.stderr).toContain('docs error: keepcanon: README.md:3: broken-link: ./nope.md');
 });
 
 it('exits 1 for a map file that is gone', () => {
 	const { env, dirs } = sources();
-	rmSync(join(dirs.stack!, 'GLOSSARY.md'));
+	rmSync(join(dirs.keepcanon!, 'GLOSSARY.md'));
 	const result = run(cwd, env);
 	expect(result.code).toBe(1);
-	expect(result.stderr).toContain('docs error: stack: GLOSSARY.md: missing-file');
+	expect(result.stderr).toContain('docs error: keepcanon: GLOSSARY.md: missing-file');
 });
 
 it('exits 1 and names the variable that points nowhere', () => {
 	const { env } = sources();
-	const result = run(cwd, { ...env, DOCS_SOURCE_STACK: join(cwd, 'no-such-dir') });
+	const result = run(cwd, { ...env, DOCS_SOURCE_KEEPCANON: join(cwd, 'no-such-dir') });
 	expect(result.code).toBe(1);
-	expect(result.stderr).toContain('docs error: stack: DOCS_SOURCE_STACK: source-missing');
+	expect(result.stderr).toContain('docs error: keepcanon: DOCS_SOURCE_KEEPCANON: source-missing');
 });
 
 it('exits 1 for a variable that is set but empty', () => {
 	const { env } = sources();
-	const result = run(cwd, { ...env, DOCS_SOURCE_STACK: '' });
+	const result = run(cwd, { ...env, DOCS_SOURCE_KEEPCANON: '' });
 	expect(result.code).toBe(1);
-	expect(result.stderr).toContain('docs error: stack: DOCS_SOURCE_STACK: source-missing');
+	expect(result.stderr).toContain('docs error: keepcanon: DOCS_SOURCE_KEEPCANON: source-missing');
 });
 
 it('exits 1 for a DOCS_SOURCE_ variable that names no product', () => {
 	const { env } = sources();
-	const result = run(cwd, { ...env, DOCS_SOURCE_STACKK: join(cwd, 'x') });
+	const result = run(cwd, { ...env, DOCS_SOURCE_KEEPCANONN: join(cwd, 'x') });
 	expect(result.code).toBe(1);
-	expect(result.stderr).toContain('docs error: DOCS_SOURCE_STACKK: no such product');
+	expect(result.stderr).toContain('docs error: DOCS_SOURCE_KEEPCANONN: no such product');
 	expect(existsSync(join(cwd, 'content/docs'))).toBe(false);
 });
 
@@ -278,11 +278,11 @@ it('exits 1 with the last line of git when a clone fails, and removes the tempor
 
 it('exits 1 for a map file the push paths of the product leave out', () => {
 	const { env, dirs } = sources();
-	const path = join(dirs.stack!, '.github/workflows/site-docs.yml');
+	const path = join(dirs.keepcanon!, '.github/workflows/site-docs.yml');
 	writeFileSync(path, readFileSync(path, 'utf8').replace("      - 'GLOSSARY.md'\n", ''));
 	const result = run(cwd, env);
 	expect(result.code).toBe(1);
 	expect(result.stderr).toContain(
-		'docs error: stack: .github/workflows/site-docs.yml: missing-push-path: GLOSSARY.md',
+		'docs error: keepcanon: .github/workflows/site-docs.yml: missing-push-path: GLOSSARY.md',
 	);
 });

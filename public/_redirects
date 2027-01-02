@@ -1,0 +1,6 @@
+# The product `keepcanon` was `stack`: bookmarks and the npm page of the former package keep their addresses.
+/docs/stack /docs/keepcanon 301
+/docs/stack/ /docs/keepcanon 301
+/projects/stack /projects/keepcanon 301
+/projects/stack/ /projects/keepcanon 301
+/docs/stack/* /docs/keepcanon/:splat 301

@@ -111,7 +111,7 @@ afterEach(() => {
 });
 
 it('names the variable of a product', () => {
-	expect(sourceEnvName('stack')).toBe('DOCS_SOURCE_STACK');
+	expect(sourceEnvName('keepcanon')).toBe('DOCS_SOURCE_KEEPCANON');
 	expect(sourceEnvName('plane-bridge')).toBe('DOCS_SOURCE_PLANE_BRIDGE');
 });
 

@@ -52,9 +52,9 @@ describe('labelTree', () => {
 describe('docsLabels', () => {
 	it('collects the labels of the maps by address', () => {
 		const labels = docsLabels(PRODUCTS);
-		expect(labels.get('/docs/stack')).toBe('Overview');
+		expect(labels.get('/docs/keepcanon')).toBe('Overview');
 		expect(labels.get('/docs/plane-bridge/packages/plane-kit')).toBe('plane-kit');
-		expect(labels.has('/docs/stack/release')).toBe(false);
+		expect(labels.has('/docs/keepcanon/release')).toBe(false);
 	});
 });
 

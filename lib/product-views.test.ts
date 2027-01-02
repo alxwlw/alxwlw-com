@@ -26,7 +26,7 @@ function count(html: string, needle: string): number {
 }
 
 const cc = product('cc-switch-web');
-const stack = product('stack');
+const keepcanon = product('keepcanon');
 const canon = product('canon');
 const wf = product('wf-sync');
 const bridge = product('plane-bridge');
@@ -61,22 +61,22 @@ describe('ProductVisual', () => {
 
 	it('draws a terminal product as a named terminal and no image', () => {
 		const html = unwrapped(
-			renderToStaticMarkup(createElement(ProductVisual, { product: stack, placement: 'card' })),
+			renderToStaticMarkup(createElement(ProductVisual, { product: keepcanon, placement: 'card' })),
 		);
 		expect(html).toContain('role="group"');
-		expect(html).toContain('aria-label="stack commands"');
+		expect(html).toContain('aria-label="keepcanon commands"');
 		expect(html).toContain(
-			'bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
+			'bunx keepcanon create acme-canon --package @acme/canon --command acme --repo acme/canon',
 		);
 		expect(html).not.toContain('<img');
 	});
 
 	it('puts a terminal in the card variant in a card and in the plain one on a page', () => {
 		const card = renderToStaticMarkup(
-			createElement(ProductVisual, { product: stack, placement: 'card' }),
+			createElement(ProductVisual, { product: keepcanon, placement: 'card' }),
 		);
 		const page = renderToStaticMarkup(
-			createElement(ProductVisual, { product: stack, placement: 'page' }),
+			createElement(ProductVisual, { product: keepcanon, placement: 'page' }),
 		);
 		expect(card).toContain('site-term-card');
 		expect(page).not.toContain('site-term-card');
@@ -100,25 +100,25 @@ describe('ProductCard', () => {
 	it('takes four columns for a screenshot and two for a terminal', () => {
 		expect(card(cc)).toContain('site-span-4');
 		expect(card(bridge)).toContain('site-span-4');
-		expect(card(stack)).toContain('site-span-2');
+		expect(card(keepcanon)).toContain('site-span-2');
 		expect(card(canon)).toContain('site-span-2');
 		expect(card(wf)).toContain('site-span-2');
 		expect(card(cc)).not.toContain('site-span-2');
-		expect(card(stack)).not.toContain('site-span-4');
+		expect(card(keepcanon)).not.toContain('site-span-4');
 	});
 
 	it('leads to the product page by the name and to the docs by `docs →`', () => {
 		const html = card(wf);
 		expect(html).toMatch(/<a [^>]*href="\/projects\/wf-sync"[^>]*>wf-sync<\/a>/);
 		expect(html).toMatch(/<a [^>]*href="\/docs\/wf-sync"[^>]*>docs →<\/a>/);
-		expect(card(stack)).toMatch(/<a [^>]*href="\/docs\/stack"[^>]*>docs →<\/a>/);
+		expect(card(keepcanon)).toMatch(/<a [^>]*href="\/docs\/keepcanon"[^>]*>docs →<\/a>/);
 		expect(html).not.toContain('noreferrer');
 		expect(count(html, '<a ')).toBe(2);
 	});
 
 	it('shows the tagline and one label per tag', () => {
-		const html = card(stack);
-		expect(html).toContain(stack.tagline);
+		const html = card(keepcanon);
+		expect(html).toContain(keepcanon.tagline);
 		expect(html).toContain('<span class="site-tag">MIT</span>');
 		expect(html).toContain('<span class="site-tag">CLI</span>');
 		expect(count(html, 'site-tag"')).toBe(2);
@@ -144,7 +144,7 @@ describe('ProductGrid', () => {
 	it('fills every row of six columns: a card that does not fit the rest of a row takes that rest', () => {
 		const html = renderToStaticMarkup(createElement(ProductGrid));
 		const spans = [...html.matchAll(/site-span-(\d)/g)].map((m) => Number(m[1]));
-		// cc-switch-web + stack, then canon + wf-sync + plane-bridge.
+		// cc-switch-web + keepcanon, then canon + wf-sync + plane-bridge.
 		expect(spans).toEqual([4, 2, 2, 2, 2]);
 	});
 });
@@ -213,14 +213,16 @@ describe('product page', () => {
 	});
 
 	it('shows the path, the name, the lede and both buttons', () => {
-		const html = page(stack);
-		expect(html).toContain('~/projects/stack');
-		expect(html).toMatch(/<h1[^>]*>stack<\/h1>/);
-		expect(html).toContain(stack.lede);
-		expect(html).toMatch(/<a [^>]*href="\/docs\/stack"[^>]*>get started<\/a>/);
+		const html = page(keepcanon);
+		expect(html).toContain('~/projects/keepcanon');
+		expect(html).toMatch(/<h1[^>]*>keepcanon<\/h1>/);
+		expect(html).toContain(keepcanon.lede);
+		expect(html).toMatch(/<a [^>]*href="\/docs\/keepcanon"[^>]*>get started<\/a>/);
 		expect(html).not.toMatch(/get started<span aria-hidden="true">↗<\/span>/);
 		expect(html).toMatch(
-			new RegExp(`<a [^>]*href="${repoUrl(stack)}"[^>]*>github<span aria-hidden="true">↗</span>`),
+			new RegExp(
+				`<a [^>]*href="${repoUrl(keepcanon)}"[^>]*>github<span aria-hidden="true">↗</span>`,
+			),
 		);
 		expect(html).not.toContain('noreferrer');
 		expect(count(html, '<span aria-hidden="true">↗</span>')).toBe(1);
@@ -235,8 +237,8 @@ describe('product page', () => {
 
 	it('joins the tags with a dot and puts the note last', () => {
 		expect(page(bridge)).toContain('MIT · self-hosted · Plane Cloud and Commercial Edition');
-		expect(page(stack)).toContain('MIT · CLI<');
-		expect(page(stack)).not.toContain('MIT · CLI ·');
+		expect(page(keepcanon)).toContain('MIT · CLI<');
+		expect(page(keepcanon)).not.toContain('MIT · CLI ·');
 	});
 
 	it('has the parts block only for a product that has parts', () => {
@@ -249,7 +251,7 @@ describe('product page', () => {
 		}
 		expect(count(page(wf), 'data-section="parts"')).toBe(0);
 		expect(page(wf)).not.toContain('ls apps/');
-		expect(count(page(stack), 'data-section="parts"')).toBe(0);
+		expect(count(page(keepcanon), 'data-section="parts"')).toBe(0);
 	});
 
 	it('has the legal line only for a product that has one', () => {
@@ -275,13 +277,13 @@ describe('product page', () => {
 	});
 
 	it('draws one terminal for a product whose picture is a terminal: the install block', () => {
-		for (const product of [stack, canon, wf]) {
+		for (const product of [keepcanon, canon, wf]) {
 			const html = page(product);
 			expect(count(html, 'role="group"')).toBe(1);
 			expect(html).toContain(`aria-label="${product.name} install"`);
 			expect(html).not.toContain(`${product.name} commands`);
 		}
-		expect(count(page(stack), 'stack-engine create')).toBe(1);
+		expect(count(page(keepcanon), 'keepcanon create')).toBe(1);
 		expect(count(page(canon), 'npx stack sync')).toBe(1);
 		expect(count(page(wf), 'docker compose up -d')).toBe(1);
 		expect(count(unwrapped(page(wf)), 'docker compose run --rm wf-sync dry-run')).toBe(1);

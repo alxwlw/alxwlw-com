@@ -25,8 +25,8 @@ describe('product route', () => {
 	});
 
 	it('renders the page of the product that the address names', async () => {
-		const page = await ProductRoute(params('stack'));
-		expect(page.props.product).toBe(getProduct('stack'));
+		const page = await ProductRoute(params('keepcanon'));
+		expect(page.props.product).toBe(getProduct('keepcanon'));
 	});
 
 	it('gives the not-found page for an address no product has', async () => {
