@@ -10,7 +10,7 @@ describe('PRODUCTS', () => {
 	it('lists the five products in the order of the home page', () => {
 		expect(PRODUCTS.map((p) => p.slug)).toEqual([
 			'cc-switch-web',
-			'stack',
+			'keepcanon',
 			'canon',
 			'wf-sync',
 			'plane-bridge',
@@ -26,13 +26,13 @@ describe('PRODUCTS', () => {
 	});
 
 	it('finds a product by its slug and nothing by a foreign one', () => {
-		expect(getProduct('stack')?.repo).toBe('alxwlw/stack');
+		expect(getProduct('keepcanon')?.repo).toBe('alxwlw/keepcanon');
 		expect(getProduct('ghost')).toBeUndefined();
 	});
 
 	it('links a product to its repository', () => {
-		const stack = getProduct('stack')!;
-		expect(repoUrl(stack)).toBe('https://github.com/alxwlw/stack');
+		const keepcanon = getProduct('keepcanon')!;
+		expect(repoUrl(keepcanon)).toBe('https://github.com/alxwlw/keepcanon');
 	});
 
 	it('points every part of every product at a docs page that exists', () => {
@@ -45,7 +45,7 @@ describe('PRODUCTS', () => {
 	it('sends "get started" to the docs of the product', () => {
 		expect(PRODUCTS.map(getStartedHref)).toEqual([
 			'/docs/cc-switch-web',
-			'/docs/stack',
+			'/docs/keepcanon',
 			'/docs/canon',
 			'/docs/wf-sync',
 			'/docs/plane-bridge',
@@ -79,8 +79,11 @@ describe('PRODUCTS', () => {
 
 	it('shows a terminal product the commands of its install block', () => {
 		const visual = (slug: string) => getProduct(slug)!.visual;
-		// stack and canon: the install lines as they are; wf-sync: the same without its comment line.
-		expect(visual('stack')).toEqual({ kind: 'terminal', lines: getProduct('stack')!.install });
+		// keepcanon and canon: the install lines as they are; wf-sync: the same without its comment line.
+		expect(visual('keepcanon')).toEqual({
+			kind: 'terminal',
+			lines: getProduct('keepcanon')!.install,
+		});
 		expect(visual('canon')).toEqual({ kind: 'terminal', lines: getProduct('canon')!.install });
 		const wf = getProduct('wf-sync')!;
 		expect(wf.install.some((line) => line.kind === 'comment')).toBe(true);
@@ -138,8 +141,8 @@ describe('install blocks', () => {
 			'$ ssh -L 18766:localhost:18766 you@your-server',
 			'# then open http://localhost:18766',
 		]);
-		expect(written('stack')).toEqual([
-			'$ bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
+		expect(written('keepcanon')).toEqual([
+			'$ bunx keepcanon create acme-canon --package @acme/canon --command acme --repo acme/canon',
 		]);
 		expect(written('canon')).toEqual([
 			'$ pnpm add -D --save-catalog-name=dev @alxwlw/canon',
@@ -168,7 +171,7 @@ describe('tags', () => {
 	it('are the labels of the brief for every product', () => {
 		expect(PRODUCTS.map((p) => [p.slug, p.tags])).toEqual([
 			['cc-switch-web', ['MIT', 'self-hosted']],
-			['stack', ['MIT', 'CLI']],
+			['keepcanon', ['MIT', 'CLI']],
 			['canon', ['MIT', 'CLI']],
 			['wf-sync', ['MIT', 'Bun']],
 			['plane-bridge', ['MIT', 'self-hosted']],
@@ -185,7 +188,7 @@ const WRITTEN_COPY = [
 		lede: 'The cc-switch console for servers without a desktop: manage the providers, MCP servers and skills of Claude Code, Codex, Gemini CLI and other coding agents from your browser.',
 	},
 	{
-		slug: 'stack',
+		slug: 'keepcanon',
 		tagline: 'Build a toolchain canon of your own: the engine, CI workflows and releases.',
 		lede: 'The engine behind a toolchain canon. One command creates a repository for your files, pinned versions and rules; shared workflows check it, release it and open a pull request in every repository you keep in line.',
 	},
@@ -238,7 +241,7 @@ describe('copy', () => {
 		expect(alt('plane-bridge')).toBe(
 			'A Plane work item whose activity shows the plane-hooks bot moving it to In Progress and to Done',
 		);
-		expect(alt('stack')).toBeUndefined();
+		expect(alt('keepcanon')).toBeUndefined();
 		expect(alt('canon')).toBeUndefined();
 	});
 });

@@ -26,7 +26,7 @@ pnpm build
 
 `pnpm docs:fetch` loads the docs of the products for `pnpm dev` (see [Docs of the products](#docs-of-the-products)). `pnpm build` does it first, so it needs the network. It writes the site to `out/` and then checks it: every expected page is there, links and fragments resolve, ids are unique, and no forbidden string is in an html, xml, txt, json, svg, js, css or webmanifest file of the export outside `_next/`. The check reads an optional list of extra forbidden words (separated by commas or new lines) from `EXPORT_CHECK_DENYLIST`; without it only the built-in patterns run.
 
-`moon run :lint :format :typecheck :test` runs the checks of the repository: lint, format, types and tests. The version of moon comes from `.prototools`, and each task calls a script of `package.json`. CI runs the same four tasks in `gates` (the shared workflow of `alxwlw/stack`) on a push to `main` and on a pull request that is not a draft; `ci.yml` builds the site and runs the test of the product data once more, with the secret `EXPORT_CHECK_DENYLIST`.
+`moon run :lint :format :typecheck :test` runs the checks of the repository: lint, format, types and tests. The version of moon comes from `.prototools`, and each task calls a script of `package.json`. CI runs the same four tasks in `gates` (the shared workflow of `alxwlw/keepcanon`) on a push to `main` and on a pull request that is not a draft; `ci.yml` builds the site and runs the test of the product data once more, with the secret `EXPORT_CHECK_DENYLIST`.
 
 ## Add a product
 
@@ -41,7 +41,7 @@ The pages `/docs/<slug>/…` are built from the product repositories, by the `do
 To build the site with the docs of a product from a local directory, name the directory in `DOCS_SOURCE_<SLUG>`, with the slug in upper case and `-` as `_` (`DOCS_SOURCE_PLANE_BRIDGE` for `plane-bridge`):
 
 ```sh
-DOCS_SOURCE_STACK=../stack pnpm build
+DOCS_SOURCE_KEEPCANON=../keepcanon pnpm build
 ```
 
 The other products still come from GitHub. A variable `DOCS_SOURCE_…` that names no product, an empty one, or one that names a directory that does not exist stops the build.
@@ -79,10 +79,10 @@ jobs:
   docs:
     uses: alxwlw/alxwlw-com/.github/workflows/docs-check.yml@main
     with:
-      product: stack
+      product: keepcanon
 ```
 
-The inputs are `product` (the slug in `lib/products.ts`, required), `docs-repository` and `docs-ref` (where the docs come from; the calling repository and commit when empty) and `site-ref` (this site, `main` by default). For a pull request of the product itself (no `docs-repository` and no `docs-ref`) the workflow first reads the diff of the pull request against its base and builds the site only if a Markdown file, an image (`png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`) or `.github/workflows/site-docs.yml` changed, or a file was deleted or changed its type (a file that became a link reads as missing to the build); otherwise it prints the notice `the build of the site is skipped` and the check passes. The secret `EXPORT_CHECK_DENYLIST` is optional, so the workflow also runs on a pull request from a fork. The products do not pass it: a denylisted word in the docs of a product passes its pull request and stops the build of this site after the merge, which then keeps its previous deploy. The `docs-check` job of `ci.yml` runs it for `stack`.
+The inputs are `product` (the slug in `lib/products.ts`, required), `docs-repository` and `docs-ref` (where the docs come from; the calling repository and commit when empty) and `site-ref` (this site, `main` by default). For a pull request of the product itself (no `docs-repository` and no `docs-ref`) the workflow first reads the diff of the pull request against its base and builds the site only if a Markdown file, an image (`png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`) or `.github/workflows/site-docs.yml` changed, or a file was deleted or changed its type (a file that became a link reads as missing to the build); otherwise it prints the notice `the build of the site is skipped` and the check passes. The secret `EXPORT_CHECK_DENYLIST` is optional, so the workflow also runs on a pull request from a fork. The products do not pass it: a denylisted word in the docs of a product passes its pull request and stops the build of this site after the merge, which then keeps its previous deploy. The `docs-check` job of `ci.yml` runs it for `keepcanon`.
 
 ## Write a blog post
 

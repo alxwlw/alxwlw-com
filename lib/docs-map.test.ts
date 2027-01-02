@@ -11,14 +11,14 @@ describe('docs maps', () => {
 		expect(docsRoutes(PRODUCTS)).toEqual([
 			'/docs/cc-switch-web',
 			'/docs/cc-switch-web/deploy',
-			'/docs/stack',
-			'/docs/stack/cli',
-			'/docs/stack/rules',
-			'/docs/stack/workflows',
-			'/docs/stack/canon-author',
-			'/docs/stack/glossary',
-			'/docs/stack/release',
-			'/docs/stack/packages/repo-rules',
+			'/docs/keepcanon',
+			'/docs/keepcanon/cli',
+			'/docs/keepcanon/rules',
+			'/docs/keepcanon/workflows',
+			'/docs/keepcanon/canon-author',
+			'/docs/keepcanon/glossary',
+			'/docs/keepcanon/release',
+			'/docs/keepcanon/packages/repo-rules',
 			'/docs/canon',
 			'/docs/canon/release',
 			'/docs/canon/packages/oxlint-config',
@@ -36,52 +36,52 @@ describe('docs maps', () => {
 	});
 
 	it('ties an address to its source file, slugs, label and section', () => {
-		const stack = docsPages(getProduct('stack')!);
-		expect(stack[0]).toEqual({
+		const keepcanon = docsPages(getProduct('keepcanon')!);
+		expect(keepcanon[0]).toEqual({
 			file: 'README.md',
-			slugs: ['stack'],
-			url: '/docs/stack',
+			slugs: ['keepcanon'],
+			url: '/docs/keepcanon',
 			label: 'Overview',
 		});
-		expect(stack[1]).toEqual({
+		expect(keepcanon[1]).toEqual({
 			file: 'docs/cli.md',
-			slugs: ['stack', 'cli'],
-			url: '/docs/stack/cli',
+			slugs: ['keepcanon', 'cli'],
+			url: '/docs/keepcanon/cli',
 			label: 'Commands',
 		});
-		expect(stack[2]).toEqual({
+		expect(keepcanon[2]).toEqual({
 			file: 'docs/rules.md',
-			slugs: ['stack', 'rules'],
-			url: '/docs/stack/rules',
+			slugs: ['keepcanon', 'rules'],
+			url: '/docs/keepcanon/rules',
 			label: 'Rule groups',
 		});
-		expect(stack[3]).toEqual({
+		expect(keepcanon[3]).toEqual({
 			file: 'docs/workflows.md',
-			slugs: ['stack', 'workflows'],
-			url: '/docs/stack/workflows',
+			slugs: ['keepcanon', 'workflows'],
+			url: '/docs/keepcanon/workflows',
 			label: 'Workflows',
 		});
-		expect(stack[4]).toEqual({
+		expect(keepcanon[4]).toEqual({
 			file: 'docs/canon-author.md',
-			slugs: ['stack', 'canon-author'],
-			url: '/docs/stack/canon-author',
+			slugs: ['keepcanon', 'canon-author'],
+			url: '/docs/keepcanon/canon-author',
 			label: 'Your own canon',
 		});
-		expect(stack[5]).toEqual({
+		expect(keepcanon[5]).toEqual({
 			file: 'GLOSSARY.md',
-			slugs: ['stack', 'glossary'],
-			url: '/docs/stack/glossary',
+			slugs: ['keepcanon', 'glossary'],
+			url: '/docs/keepcanon/glossary',
 			label: 'Glossary',
 		});
-		expect(stack[6]).toEqual({
+		expect(keepcanon[6]).toEqual({
 			file: 'docs/release.md',
-			slugs: ['stack', 'release'],
-			url: '/docs/stack/release',
+			slugs: ['keepcanon', 'release'],
+			url: '/docs/keepcanon/release',
 		});
-		expect(stack[7]).toEqual({
+		expect(keepcanon[7]).toEqual({
 			file: 'packages/repo-rules/README.md',
-			slugs: ['stack', 'packages', 'repo-rules'],
-			url: '/docs/stack/packages/repo-rules',
+			slugs: ['keepcanon', 'packages', 'repo-rules'],
+			url: '/docs/keepcanon/packages/repo-rules',
 			label: 'repo-rules',
 			section: 'packages',
 		});

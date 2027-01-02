@@ -63,9 +63,9 @@ export interface Product {
 const command = (text: string): TerminalLine => ({ kind: 'command', text });
 const comment = (text: string): TerminalLine => ({ kind: 'comment', text });
 
-const STACK_INSTALL = [
+const KEEPCANON_INSTALL = [
 	command(
-		'bunx @alxwlw/stack-engine create acme-canon --package @acme/canon --command acme --repo acme/canon',
+		'bunx keepcanon create acme-canon --package @acme/canon --command acme --repo acme/canon',
 	),
 ] as const;
 
@@ -128,15 +128,15 @@ export const PRODUCTS: readonly Product[] = [
 		},
 	},
 	{
-		slug: 'stack',
-		name: 'stack',
-		repo: 'alxwlw/stack',
+		slug: 'keepcanon',
+		name: 'keepcanon',
+		repo: 'alxwlw/keepcanon',
 		branch: 'main',
 		tagline: 'Build a toolchain canon of your own: the engine, CI workflows and releases.',
 		lede: 'The engine behind a toolchain canon. One command creates a repository for your files, pinned versions and rules; shared workflows check it, release it and open a pull request in every repository you keep in line.',
 		tags: ['MIT', 'CLI'],
-		visual: { kind: 'terminal', lines: STACK_INSTALL },
-		install: STACK_INSTALL,
+		visual: { kind: 'terminal', lines: KEEPCANON_INSTALL },
+		install: KEEPCANON_INSTALL,
 		docs: {
 			pages: [
 				{ file: 'README.md', slug: '', label: 'Overview' },

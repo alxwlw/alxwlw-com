@@ -93,7 +93,7 @@ jobs:
           repository: alxwlw/alxwlw-com
           ref: ${{ inputs.site-ref }}
           persist-credentials: false
-      - uses: alxwlw/stack/.github/actions/setup@v1
+      - uses: alxwlw/keepcanon/.github/actions/setup@v1
         if: steps.scope.outputs.build == 'true'
       - name: Build the site with these docs
         if: steps.scope.outputs.build == 'true'
