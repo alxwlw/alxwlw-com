@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   renovate:
-    uses: alxwlw/stack/.github/workflows/renovate.yml@v1
+    uses: alxwlw/keepcanon/.github/workflows/renovate.yml@v1
     with:
       log-level: ${{ inputs.log-level || 'info' }}
       registry: ${{ vars.STACK_REGISTRY || '' }}
