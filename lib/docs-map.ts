@@ -2,7 +2,7 @@ import type { DocsPageEntry, Product } from './products';
 
 export interface DocsPageRef {
 	file: string;
-	/** Segments after `/docs`: ['stack', 'packages', 'tsconfig']. */
+	/** Segments after `/docs`: ['canon', 'packages', 'tsconfig']. */
 	slugs: readonly string[];
 	url: string;
 	label?: string;

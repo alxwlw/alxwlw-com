@@ -48,6 +48,16 @@ describe('the redirects from the former name of keepcanon', () => {
 		expect(follow(from)).toStrictEqual({ to, code: '301' });
 	});
 
+	it('leaves an address that only begins like the former name', () => {
+		expect(follow('/docs/stacked')).toBeUndefined();
+	});
+
+	// `follow` knows exact sources and a final `*`; Cloudflare also reads `:name` and a `*` elsewhere.
+	it('has no source that the tests here would read differently from Cloudflare', () => {
+		const sources = RULES.map((rule) => rule.source);
+		expect(sources.filter((source) => !/^[^:*]*\*?$/.test(source))).toStrictEqual([]);
+	});
+
 	it('sends the former address of every page of the product to that page', () => {
 		const urls = docsPages(getProduct('keepcanon')!).map((page) => page.url);
 		expect(urls).toContain('/docs/keepcanon/packages/repo-rules');
